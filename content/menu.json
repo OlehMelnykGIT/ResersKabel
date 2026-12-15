@@ -1,0 +1,189 @@
+[
+  {
+    "id": 19,
+    "parent_id": 0,
+    "sort": 1,
+    "i18n": {
+      "uk": {
+        "name": "Послуги",
+        "link": "#",
+        "description": ""
+      },
+      "ru": {
+        "name": "Услуги",
+        "link": "#",
+        "description": ""
+      }
+    }
+  },
+  {
+    "id": 20,
+    "parent_id": 19,
+    "sort": 1,
+    "i18n": {
+      "uk": {
+        "name": "Прийомка кабелю",
+        "link": "/service/pryiom-kabeliu",
+        "description": ""
+      },
+      "ru": {
+        "name": "Приемка кабеля",
+        "link": "/ru/service/pryiom-kabeliu",
+        "description": ""
+      }
+    }
+  },
+  {
+    "id": 22,
+    "parent_id": 19,
+    "sort": 1,
+    "i18n": {
+      "uk": {
+        "name": "Прийомка електродвигунів",
+        "link": "/service/pryiom-elektrodvyhuniv",
+        "description": ""
+      },
+      "ru": {
+        "name": "Приемка электродвигателей",
+        "link": "/ru/service/pryiom-elektrodvyhuniv",
+        "description": ""
+      }
+    }
+  },
+  {
+    "id": 28,
+    "parent_id": 0,
+    "sort": 2,
+    "i18n": {
+      "uk": {
+        "name": "Прайс",
+        "link": "/price",
+        "description": ""
+      },
+      "ru": {
+        "name": "Прайс",
+        "link": "/ru/price",
+        "description": ""
+      }
+    }
+  },
+  {
+    "id": 21,
+    "parent_id": 19,
+    "sort": 3,
+    "i18n": {
+      "uk": {
+        "name": "Прийомка трансформаторів",
+        "link": "/service/pryiom-transformatoriv",
+        "description": ""
+      },
+      "ru": {
+        "name": "Приемка трансформаторов",
+        "link": "/ru/service/pryiom-transformatoriv",
+        "description": ""
+      }
+    }
+  },
+  {
+    "id": 29,
+    "parent_id": 0,
+    "sort": 3,
+    "i18n": {
+      "uk": {
+        "name": "Обладнання",
+        "link": "/categories/recycle-cable-equipment",
+        "description": ""
+      },
+      "ru": {
+        "name": "Оборудование",
+        "link": "/ru/categories/recycle-cable-equipment",
+        "description": ""
+      }
+    }
+  },
+  {
+    "id": 2,
+    "parent_id": 0,
+    "sort": 4,
+    "i18n": {
+      "uk": {
+        "name": "Про компанію",
+        "link": "/about",
+        "description": ""
+      },
+      "ru": {
+        "name": "О Нас",
+        "link": "/ru/about",
+        "description": ""
+      }
+    }
+  },
+  {
+    "id": 23,
+    "parent_id": 19,
+    "sort": 5,
+    "i18n": {
+      "uk": {
+        "name": "Прийомка кольорових металів",
+        "link": "/service/pryiom-kolorovykh-metaliv",
+        "description": ""
+      },
+      "ru": {
+        "name": "Приемка цветных металлов",
+        "link": "/ru/service/pryiom-kolorovykh-metaliv",
+        "description": ""
+      }
+    }
+  },
+  {
+    "id": 26,
+    "parent_id": 0,
+    "sort": 6,
+    "i18n": {
+      "uk": {
+        "name": "FAQ",
+        "link": "/faq",
+        "description": ""
+      },
+      "ru": {
+        "name": "FAQ",
+        "link": "/ru/faq",
+        "description": ""
+      }
+    }
+  },
+  {
+    "id": 12,
+    "parent_id": 0,
+    "sort": 7,
+    "i18n": {
+      "uk": {
+        "name": "Контакти",
+        "link": "/contacts",
+        "description": ""
+      },
+      "ru": {
+        "name": "Контакты",
+        "link": "/ru/contacts",
+        "description": ""
+      }
+    }
+  },
+  {
+    "id": 24,
+    "parent_id": 19,
+    "sort": 7,
+    "i18n": {
+      "uk": {
+        "name": "Прийомка електротехнічного брухту",
+        "link": "/service/pryiom-elektrotekhnichnoho-brukhtu",
+        "description": ""
+      },
+      "ru": {
+        "name": "Приемка электротехнического лома",
+        "link": "ru/service/pryiom-elektrotekhnichnoho-brukhtu",
+        "description": ""
+      }
+    }
+  }
+]
