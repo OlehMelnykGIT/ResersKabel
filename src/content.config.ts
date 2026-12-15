@@ -1,0 +1,229 @@
+/**
+ * Content Collections: JSON зі старого сайту (папка content/) + суворі Zod-схеми.
+ * Якщо поле зламане (немає перекладу, ціна не число тощо) — `astro build` падає.
+ */
+import { defineCollection, z } from 'astro:content';
+import { file } from 'astro/loaders';
+
+/** Масив об'єктів → записи з id (з поля slug/url або індексу). */
+const withId =
+  (key: string | null, prefix = '') =>
+  (text: string) =>
+    (JSON.parse(text) as Record<string, unknown>[]).map((row, i) => ({
+      id: key ? String(row[key]) : `${prefix}${i + 1}`,
+      ...row,
+    }));
+
+const str = z.string();
+const html = z.string();
+/** Шлях до зображення старого сайту; перевіряється в resolveLegacyImage(). */
+const legacyImage = z.string().min(1);
+const both = <T extends z.ZodTypeAny>(s: T) => z.object({ uk: s, ru: s }).strict();
+const ukOptRu = <T extends z.ZodTypeAny>(s: T) => z.object({ uk: s, ru: s.optional() }).strict();
+
+/* ------------------------------------------------------------------- site */
+const site = defineCollection({
+  loader: file('content/site.json', { parser: (t) => [{ id: 'site', ...JSON.parse(t) }] }),
+  schema: z
+    .object({
+      id: z.literal('site'),
+      name: str,
+      domain: z.string().url(),
+      default_locale: z.literal('uk'),
+      locales: z.tuple([z.literal('uk'), z.literal('ru')]),
+      phones: z.array(z.string().regex(/^\+38 \(\d{3}\) \d{3} \d{2} \d{2}$/)).min(1),
+      emails: z.array(z.string().email()).min(1),
+      address: both(z.object({ address_1: str.min(1), address_2: str, address_3: str }).strict()),
+      opening_hours: z
+        .object({
+          time_from: z.string().regex(/^\d{2}:\d{2}$/),
+          time_to: z.string().regex(/^\d{2}:\d{2}$/),
+          days: both(z.object({ day: str }).strict()),
+        })
+        .strict(),
+      socials: z
+        .object({
+          instagram: z.string().url(),
+          facebook: z.string().url(),
+          viber: z.string().regex(/^\+380\d{9}$/),
+          telegram: z.string().regex(/^(https:\/\/t\.me)?\/[\w_]+$/),
+          whatsapp: z.string().regex(/^\+380\d{9}$/),
+          youtube: z.string().url(),
+          tiktok: z.string().url(),
+        })
+        .strict(),
+      google_tag_id: z.string().regex(/^G-[A-Z0-9]+$/),
+      /** Дата останньої зміни цін (YYYY-MM-DD). Оновлюйте разом із цінами в services.json. */
+      pricesUpdatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    })
+    .strict(),
+});
+
+/* ------------------------------------------------------------------- menu */
+const menu = defineCollection({
+  loader: file('content/menu.json', { parser: withId('id') }),
+  schema: z
+    .object({
+      id: z.union([z.string(), z.number()]).transform(String),
+      parent_id: z.number().int(),
+      sort: z.number().int(),
+      i18n: both(z.object({ name: str.min(1), link: str.min(1), description: str }).strict()),
+    })
+    .strict(),
+});
+
+/* ------------------------------------------------------------------ pages */
+const pageText = z.object({ title: str.min(1), h1: str.min(1), description: str, keywords: str }).strict();
+const pages = defineCollection({
+  loader: file('content/pages.json', { parser: withId('slug') }),
+  schema: z
+    .object({
+      id: str,
+      slug: str,
+      layout: z.enum(['404', 'terms', 'home', 'page', 'contact', 'price']),
+      is_indexed: z.boolean(),
+      i18n: both(pageText),
+      body_html: both(html),
+    })
+    .strict(),
+});
+
+/* ----------------------------------------------------------------- heroes */
+const heroText = z
+  .object({
+    headline: str,
+    content: str,
+    btn_name: str,
+    btn_link: str,
+    image_alt: str,
+  })
+  .strict();
+const heroes = defineCollection({
+  loader: file('content/heroes.json', { parser: withId('url') }),
+  schema: z.object({ id: str, url: str, image: legacyImage, i18n: ukOptRu(heroText) }).strict(),
+});
+
+/* --------------------------------------------------------------- services */
+const priceText = z.object({ name: str.min(1), title: str, description: str, note: str }).strict();
+const priceRow = z
+  .object({
+    sort: z.number().int(),
+    price: z.number().positive().nullable(),
+    price_from: z.number().positive().nullable(),
+    price_to: z.number().positive().nullable(),
+    i18n: both(priceText),
+  })
+  .strict()
+  .refine((p) => p.price === null || (p.price_from === null && p.price_to === null), {
+    message: 'Позиція прайсу: або price, або price_from–price_to, не обидва',
+  })
+  .refine((p) => p.price_from === null || p.price_to === null || p.price_from <= p.price_to, {
+    message: 'Позиція прайсу: price_from більше за price_to',
+  });
+
+const itemText = z
+  .object({
+    name: str.min(1),
+    title: str.min(1),
+    h1: str.min(1),
+    description: str,
+    short_description: str,
+    image_alt: str,
+    keywords: str,
+  })
+  .strict();
+
+const services = defineCollection({
+  loader: file('content/services.json', { parser: withId('slug') }),
+  schema: z
+    .object({
+      id: str,
+      slug: z.string().regex(/^[a-z0-9-]+$/),
+      sort: z.number().int(),
+      is_published: z.boolean(),
+      image: legacyImage,
+      i18n: both(itemText),
+      body_html: both(html),
+      prices: z.array(priceRow).min(1),
+    })
+    .strict(),
+});
+
+const catText = z
+  .object({ name: str.min(1), title: str.min(1), h1: str.min(1), description: str, short_description: str })
+  .strict();
+const serviceCategories = defineCollection({
+  loader: file('content/service_categories.json', { parser: withId('slug') }),
+  schema: z.object({ id: str, slug: str, i18n: both(catText), body_html: both(html) }).strict(),
+});
+
+/* --------------------------------------------------------------- products */
+const products = defineCollection({
+  loader: file('content/products.json', { parser: withId('slug') }),
+  schema: z
+    .object({
+      id: str,
+      slug: z.string().regex(/^[a-z0-9-]+$/),
+      sort: z.number().int(),
+      is_published: z.boolean(),
+      /** Ціни на обладнання немає — виводиться «Ціна за запитом». */
+      price: z.number().nonnegative().nullable(),
+      image: legacyImage,
+      gallery: z.array(legacyImage),
+      i18n: both(itemText),
+      body_html: both(html),
+    })
+    .strict(),
+});
+
+const productCategories = defineCollection({
+  loader: file('content/product_categories.json', { parser: withId('slug') }),
+  schema: z
+    .object({
+      id: str,
+      slug: str,
+      image: legacyImage.nullable(),
+      i18n: both(catText),
+      body_html: both(html),
+    })
+    .strict(),
+});
+
+/* ------------------------------------------------------------------- faqs */
+const faqs = defineCollection({
+  loader: file('content/faqs.json', { parser: withId(null, 'faq-') }),
+  schema: z
+    .object({
+      id: str,
+      sort: z.number().int(),
+      active: z.boolean(),
+      i18n: both(z.object({ question: str.min(1), answer: str.min(1) }).strict()),
+    })
+    .strict(),
+});
+
+/* ------------------------------------------- згенеровані SEO-description */
+const seoDescriptions = defineCollection({
+  loader: file('content/seo_descriptions.json', {
+    parser: (t) =>
+      Object.entries(JSON.parse(t) as Record<string, unknown>)
+        .filter(([k]) => !k.startsWith('_'))
+        .map(([id, v]) => ({ id, ...(v as object) })),
+  }),
+  schema: z
+    .object({ id: z.string().regex(/^(page|service|product):[a-z0-9-]+$/), uk: str.min(120).max(170), ru: str.min(120).max(170) })
+    .strict(),
+});
+
+export const collections = {
+  seoDescriptions,
+  site,
+  menu,
+  pages,
+  heroes,
+  services,
+  serviceCategories,
+  products,
+  productCategories,
+  faqs,
+};

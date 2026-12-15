@@ -1,0 +1,41 @@
+/**
+ * Налаштування сайту, яких немає в content/site.json.
+ */
+
+/**
+ * Дні роботи — ОДНЕ значення для обох мов.
+ * У старому site.json була суперечність: UK «ПН – НД», RU «Понедельник – Пятница».
+ * TODO: уточнити графік у власника (див. TODO.md). Поки що — значення з основної (UK) версії.
+ * Можливі значення: 'mo-su' | 'mo-fr' | 'mo-sa'
+ */
+export const SCHEDULE_DAYS: 'mo-su' | 'mo-fr' | 'mo-sa' = 'mo-su';
+
+/** Дні для Schema.org openingHoursSpecification. */
+export const SCHEDULE_SCHEMA_DAYS: Record<typeof SCHEDULE_DAYS, string[]> = {
+  'mo-su': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+  'mo-fr': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+  'mo-sa': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+};
+
+/** Ендпоінт форми заявки (PHP на хостингу, public/api/lead.php). */
+export const LEAD_ENDPOINT = '/api/lead.php';
+
+/** Позиції для міні-прайсу на головній: [slug послуги, індекс позиції в prices[]]. */
+export const POPULAR_PRICES: [string, number][] = [
+  ['pryiom-kabeliu', 0], // Мідний кабель в ізоляції
+  ['pryiom-kabeliu', 1], // Автомобільна проводка
+  ['pryiom-kabeliu', 8], // Одножильний алюмінієвий кабель
+  ['pryiom-kolorovykh-metaliv', 1], // Мідь
+  ['pryiom-kolorovykh-metaliv', 4], // Латунь
+  ['pryiom-transformatoriv', 0], // Трансформатор мідний сухий
+  ['pryiom-elektrodvyhuniv', 0], // Електродвигун з мідною обмоткою
+  ['pryiom-elektrotekhnichnoho-brukhtu', 0], // Мідь електротехнічна
+];
+
+/** Машини, що показуються на головній (slug). */
+export const HOME_PRODUCTS = [
+  'vc-100-hranulyator-dlya-midnoho-drotu-100-180-khhod',
+  'mashina-dlya-pererabotki-avtomobilnyh-provodov-v-x20-200-300-kgch',
+  'mashyna-dlya-zachystky-kabeliv-stryper-en21',
+  'mokryy-separator-mm-s3000-1000xlr',
+];

@@ -1,0 +1,188 @@
+{
+  "lang": {
+    "code": "UA",
+    "name": "Українська",
+    "switchTo": "Українською"
+  },
+  "a11y": {
+    "skip": "Перейти до змісту",
+    "menuOpen": "Відкрити меню",
+    "menuClose": "Закрити меню",
+    "mainNav": "Головне меню",
+    "breadcrumbs": "Хлібні крихти",
+    "langSwitch": "Мова сайту",
+    "mobileCta": "Швидкий зв'язок",
+    "close": "Закрити",
+    "prev": "Попереднє фото",
+    "next": "Наступне фото",
+    "openPhoto": "Відкрити фото {n} з {total}",
+    "logo": "Ресурс Кабель — на головну"
+  },
+  "nav": {
+    "home": "Головна",
+    "services": "Послуги",
+    "price": "Прайс",
+    "equipment": "Обладнання",
+    "about": "Про компанію",
+    "faq": "FAQ",
+    "contacts": "Контакти"
+  },
+  "cta": {
+    "call": "Подзвонити",
+    "callFull": "Зателефонувати",
+    "viber": "Viber",
+    "telegram": "Telegram",
+    "whatsapp": "WhatsApp",
+    "getPrice": "Дізнатись ціну",
+    "estimate": "Оцінити за фото",
+    "allPrice": "Весь прайс",
+    "more": "Детальніше",
+    "catalog": "Весь каталог обладнання",
+    "consult": "Отримати консультацію",
+    "allFaq": "Усі питання",
+    "aboutMore": "Детальніше про компанію",
+    "writeUs": "Напишіть нам"
+  },
+  "common": {
+    "uah": "грн",
+    "perKg": "грн/кг",
+    "negotiable": "Договірна",
+    "pricesUpdated": "Ціни оновлено: {date}",
+    "priceOnRequest": "Ціна за запитом",
+    "requestSent": "Заявку надіслано"
+  },
+  "home": {
+    "servicesLabel": "Що ми приймаємо",
+    "servicesTitle": "Прийом кабелю та електротехнічного металобрухту",
+    "equipmentCardTitle": "Обладнання для переробки",
+    "equipmentCardText": "Машини для зняття ізоляції, гранулятори, сепаратори — від однієї машини до повної лінії.",
+    "miniPriceLabel": "Прайс",
+    "miniPriceTitle": "Популярні позиції",
+    "howLabel": "Як ми працюємо",
+    "equipmentLabel": "Обладнання",
+    "factsLabel": "Цифри",
+    "faqLabel": "FAQ",
+    "faqTitle": "Часті питання"
+  },
+  "price": {
+    "tabsLabel": "Групи прайсу",
+    "all": "Усі",
+    "search": "Пошук за назвою",
+    "searchPlaceholder": "Напр. мідний кабель",
+    "noResults": "Нічого не знайдено. Напишіть нам — оцінимо індивідуально.",
+    "colName": "Найменування",
+    "colPrice": "Ціна, грн/кг",
+    "count": "{n} позицій",
+    "negotiableNote": "«Договірна» ціна обговорюється після оцінки.",
+    "groupPrice": "Ціни на {name}",
+    "fullPrice": "Переглянути повний прайс",
+    "unitNote": "Ціни вказані за 1 кг (грн)."
+  },
+  "service": {
+    "priceLabel": "Актуальні ціни",
+    "faqTitle": "Часті запитання",
+    "advantagesTitle": "Наші переваги",
+    "stepsTitle": "Як проходить прийом"
+  },
+  "product": {
+    "specs": "Технічні характеристики",
+    "gallery": "Фото обладнання",
+    "related": "Інше обладнання",
+    "video": "Дивитися відео",
+    "consultTitle": "Отримати консультацію та ціну",
+    "consultText": "Залиште заявку — підберемо рішення під вашу сировину й обсяги та повідомимо вартість.",
+    "faqTitle": "Питання про {name}",
+    "catalogSubtitle": "Обладнання, розроблене та перевірене на власному виробництві",
+    "performance": "Продуктивність"
+  },
+  "form": {
+    "title": "Оцінити кабель за фото",
+    "subtitle": "Надішліть фото та приблизну вагу — повідомимо орієнтовну ціну.",
+    "productTitle": "Заявка на обладнання",
+    "name": "Ваше ім'я",
+    "phone": "Телефон",
+    "phoneHint": "Формат: +38 (0XX) XXX XX XX",
+    "material": "Що здаєте",
+    "materialPlaceholder": "Оберіть групу",
+    "materialOther": "Інше / не знаю",
+    "materialEquipment": "Обладнання для переробки",
+    "weight": "Орієнтовна вага",
+    "weightPlaceholder": "Напр. 300 кг",
+    "photos": "Фото (до 5 шт., до 10 МБ разом)",
+    "photosHint": "JPG, PNG, WebP або HEIC",
+    "comment": "Коментар",
+    "commentPlaceholder": "Тип кабелю, місто, зручний час для дзвінка",
+    "product": "Обладнання",
+    "honeypot": "Не заповнюйте це поле",
+    "consent": "Надсилаючи заявку, ви погоджуєтесь з",
+    "consentLink": "умовами обробки даних",
+    "submit": "Надіслати заявку",
+    "sending": "Надсилаємо…",
+    "success": "Дякуємо! Заявку отримано — ми зв'яжемося з вами найближчим часом.",
+    "error": "Не вдалося надіслати заявку. Спробуйте ще раз або зателефонуйте нам.",
+    "errTooMany": "Можна додати до 5 фото.",
+    "errTooBig": "Фото разом перевищують 10 МБ.",
+    "errPhone": "Вкажіть номер у форматі +38 (0XX) XXX XX XX.",
+    "errRequired": "Заповніть це поле.",
+    "selected": "Обрано файлів: {n}",
+    "orMessenger": "Або надішліть фото в месенджер:"
+  },
+  "contacts": {
+    "phones": "Телефони",
+    "email": "Email",
+    "messengers": "Месенджери",
+    "address": "Адреса",
+    "schedule": "Графік роботи",
+    "map": "Карта",
+    "mapConsent": "Карта Google завантажиться після згоди на сторонні cookies.",
+    "mapShow": "Показати карту",
+    "mapOpen": "Відкрити в Google Maps",
+    "socials": "Ми в соцмережах",
+    "formTitle": "Напишіть нам"
+  },
+  "schedule": {
+    "days": {
+      "mo-su": "Пн – Нд",
+      "mo-fr": "Пн – Пт",
+      "mo-sa": "Пн – Сб"
+    }
+  },
+  "footer": {
+    "rights": "Усі права захищені.",
+    "nav": "Навігація",
+    "services": "Послуги",
+    "contacts": "Контакти",
+    "terms": "Умови угоди",
+    "cookies": "Політика cookies",
+    "cookieSettings": "Налаштування cookies"
+  },
+  "cookie": {
+    "title": "Файли cookie",
+    "text": "Ми використовуємо необхідні cookies для роботи сайту, а з вашої згоди — аналітику Google та карти Google.",
+    "acceptAll": "Прийняти все",
+    "necessary": "Лише необхідні",
+    "customize": "Налаштувати",
+    "save": "Зберегти вибір",
+    "catNecessary": "Необхідні",
+    "catNecessaryText": "Потрібні для роботи сайту та збереження вашого вибору. Завжди увімкнені.",
+    "catAnalytics": "Аналітика",
+    "catAnalyticsText": "Google Analytics 4 — анонімна статистика відвідувань.",
+    "catMaps": "Сторонні сервіси",
+    "catMapsText": "Карта Google на сторінці контактів.",
+    "policy": "Детальніше"
+  },
+  "notFound": {
+    "home": "На головну",
+    "price": "Перейти до прайсу"
+  },
+  "dev": {
+    "noindex": "Службова сторінка — не індексується"
+  },
+  "groups": {
+    "pryiom-kabeliu": "Кабель",
+    "pryiom-transformatoriv": "Трансформатори",
+    "pryiom-elektrodvyhuniv": "Електродвигуни",
+    "pryiom-kolorovykh-metaliv": "Кольорові метали",
+    "pryiom-elektrotekhnichnoho-brukhtu": "Електротехнічний брухт"
+  }
+}

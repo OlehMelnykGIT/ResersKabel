@@ -1,0 +1,188 @@
+{
+  "lang": {
+    "code": "RU",
+    "name": "Русский",
+    "switchTo": "На русском"
+  },
+  "a11y": {
+    "skip": "Перейти к содержанию",
+    "menuOpen": "Открыть меню",
+    "menuClose": "Закрыть меню",
+    "mainNav": "Главное меню",
+    "breadcrumbs": "Хлебные крошки",
+    "langSwitch": "Язык сайта",
+    "mobileCta": "Быстрая связь",
+    "close": "Закрыть",
+    "prev": "Предыдущее фото",
+    "next": "Следующее фото",
+    "openPhoto": "Открыть фото {n} из {total}",
+    "logo": "Ресурс Кабель — на главную"
+  },
+  "nav": {
+    "home": "Главная",
+    "services": "Услуги",
+    "price": "Прайс",
+    "equipment": "Оборудование",
+    "about": "О компании",
+    "faq": "FAQ",
+    "contacts": "Контакты"
+  },
+  "cta": {
+    "call": "Позвонить",
+    "callFull": "Позвонить",
+    "viber": "Viber",
+    "telegram": "Telegram",
+    "whatsapp": "WhatsApp",
+    "getPrice": "Узнать цену",
+    "estimate": "Оценить по фото",
+    "allPrice": "Весь прайс",
+    "more": "Подробнее",
+    "catalog": "Весь каталог оборудования",
+    "consult": "Получить консультацию",
+    "allFaq": "Все вопросы",
+    "aboutMore": "Подробнее о компании",
+    "writeUs": "Напишите нам"
+  },
+  "common": {
+    "uah": "грн",
+    "perKg": "грн/кг",
+    "negotiable": "Договорная",
+    "pricesUpdated": "Цены обновлены: {date}",
+    "priceOnRequest": "Цена по запросу",
+    "requestSent": "Заявка отправлена"
+  },
+  "home": {
+    "servicesLabel": "Что мы принимаем",
+    "servicesTitle": "Приём кабеля и электротехнического металлолома",
+    "equipmentCardTitle": "Оборудование для переработки",
+    "equipmentCardText": "Машины для снятия изоляции, грануляторы, сепараторы — от одной машины до полной линии.",
+    "miniPriceLabel": "Прайс",
+    "miniPriceTitle": "Популярные позиции",
+    "howLabel": "Как мы работаем",
+    "equipmentLabel": "Оборудование",
+    "factsLabel": "Цифры",
+    "faqLabel": "FAQ",
+    "faqTitle": "Частые вопросы"
+  },
+  "price": {
+    "tabsLabel": "Группы прайса",
+    "all": "Все",
+    "search": "Поиск по названию",
+    "searchPlaceholder": "Напр. медный кабель",
+    "noResults": "Ничего не найдено. Напишите нам — оценим индивидуально.",
+    "colName": "Наименование",
+    "colPrice": "Цена, грн/кг",
+    "count": "{n} позиций",
+    "negotiableNote": "«Договорная» цена обсуждается после оценки.",
+    "groupPrice": "Цены на {name}",
+    "fullPrice": "Посмотреть полный прайс",
+    "unitNote": "Цены указаны за 1 кг (грн)."
+  },
+  "service": {
+    "priceLabel": "Актуальные цены",
+    "faqTitle": "Часто задаваемые вопросы",
+    "advantagesTitle": "Наши преимущества",
+    "stepsTitle": "Как проходит приём"
+  },
+  "product": {
+    "specs": "Технические характеристики",
+    "gallery": "Фото оборудования",
+    "related": "Другое оборудование",
+    "video": "Смотреть видео",
+    "consultTitle": "Получить консультацию и цену",
+    "consultText": "Оставьте заявку — подберём решение под ваше сырьё и объёмы и сообщим стоимость.",
+    "faqTitle": "Вопросы о {name}",
+    "catalogSubtitle": "Оборудование, разработанное и проверенное на собственном производстве",
+    "performance": "Производительность"
+  },
+  "form": {
+    "title": "Оценить кабель по фото",
+    "subtitle": "Отправьте фото и примерный вес — сообщим ориентировочную цену.",
+    "productTitle": "Заявка на оборудование",
+    "name": "Ваше имя",
+    "phone": "Телефон",
+    "phoneHint": "Формат: +38 (0XX) XXX XX XX",
+    "material": "Что сдаёте",
+    "materialPlaceholder": "Выберите группу",
+    "materialOther": "Другое / не знаю",
+    "materialEquipment": "Оборудование для переработки",
+    "weight": "Ориентировочный вес",
+    "weightPlaceholder": "Напр. 300 кг",
+    "photos": "Фото (до 5 шт., до 10 МБ вместе)",
+    "photosHint": "JPG, PNG, WebP или HEIC",
+    "comment": "Комментарий",
+    "commentPlaceholder": "Тип кабеля, город, удобное время для звонка",
+    "product": "Оборудование",
+    "honeypot": "Не заполняйте это поле",
+    "consent": "Отправляя заявку, вы соглашаетесь с",
+    "consentLink": "условиями обработки данных",
+    "submit": "Отправить заявку",
+    "sending": "Отправляем…",
+    "success": "Спасибо! Заявка получена — мы свяжемся с вами в ближайшее время.",
+    "error": "Не удалось отправить заявку. Попробуйте ещё раз или позвоните нам.",
+    "errTooMany": "Можно добавить до 5 фото.",
+    "errTooBig": "Фото вместе превышают 10 МБ.",
+    "errPhone": "Укажите номер в формате +38 (0XX) XXX XX XX.",
+    "errRequired": "Заполните это поле.",
+    "selected": "Выбрано файлов: {n}",
+    "orMessenger": "Или отправьте фото в мессенджер:"
+  },
+  "contacts": {
+    "phones": "Телефоны",
+    "email": "Email",
+    "messengers": "Мессенджеры",
+    "address": "Адрес",
+    "schedule": "График работы",
+    "map": "Карта",
+    "mapConsent": "Карта Google загрузится после согласия на сторонние cookies.",
+    "mapShow": "Показать карту",
+    "mapOpen": "Открыть в Google Maps",
+    "socials": "Мы в соцсетях",
+    "formTitle": "Напишите нам"
+  },
+  "schedule": {
+    "days": {
+      "mo-su": "Пн – Вс",
+      "mo-fr": "Пн – Пт",
+      "mo-sa": "Пн – Сб"
+    }
+  },
+  "footer": {
+    "rights": "Все права защищены.",
+    "nav": "Навигация",
+    "services": "Услуги",
+    "contacts": "Контакты",
+    "terms": "Условия соглашения",
+    "cookies": "Политика cookies",
+    "cookieSettings": "Настройки cookies"
+  },
+  "cookie": {
+    "title": "Файлы cookie",
+    "text": "Мы используем необходимые cookies для работы сайта, а с вашего согласия — аналитику Google и карты Google.",
+    "acceptAll": "Принять все",
+    "necessary": "Только необходимые",
+    "customize": "Настроить",
+    "save": "Сохранить выбор",
+    "catNecessary": "Необходимые",
+    "catNecessaryText": "Нужны для работы сайта и сохранения вашего выбора. Всегда включены.",
+    "catAnalytics": "Аналитика",
+    "catAnalyticsText": "Google Analytics 4 — анонимная статистика посещений.",
+    "catMaps": "Сторонние сервисы",
+    "catMapsText": "Карта Google на странице контактов.",
+    "policy": "Подробнее"
+  },
+  "notFound": {
+    "home": "На главную",
+    "price": "Перейти к прайсу"
+  },
+  "dev": {
+    "noindex": "Служебная страница — не индексируется"
+  },
+  "groups": {
+    "pryiom-kabeliu": "Кабель",
+    "pryiom-transformatoriv": "Трансформаторы",
+    "pryiom-elektrodvyhuniv": "Электродвигатели",
+    "pryiom-kolorovykh-metaliv": "Цветные металлы",
+    "pryiom-elektrotekhnichnoho-brukhtu": "Электротехнический лом"
+  }
+}
