@@ -50,7 +50,7 @@
     font-family: var(--font-display);
     font-weight: 600;
     line-height: 1.15;
-    text-wrap: balance;
+    text-wrap-style: balance; /* longhand: не скидає nowrap батька */
   }
   h1 {
     font-weight: 700;
@@ -60,7 +60,7 @@
     letter-spacing: -0.015em;
   }
   p {
-    text-wrap: pretty;
+    text-wrap-style: pretty;
   }
   :focus-visible {
     outline: 3px solid var(--color-copper);
@@ -203,19 +203,20 @@
     padding: 0.5rem 1rem;
     font-size: 0.9375rem;
   }
+  /* Фірмові кольори месенджерів, затемнені до контрасту AA з білим текстом (≥ 4.5:1) */
   .btn-telegram {
-    background: #229ed9;
+    background: #1b78a8;
     color: #fff;
   }
   .btn-telegram:hover {
-    background: #1b84b6;
+    background: #15628a;
   }
   .btn-viber {
-    background: #7360f2;
+    background: #665cac;
     color: #fff;
   }
   .btn-viber:hover {
-    background: #5d4bd6;
+    background: #544a99;
   }
 
   .link {
@@ -227,7 +228,7 @@
   .link:hover {
     text-decoration-thickness: 2px;
   }
-  .dark .link {
+  .dark .link:not(.light .link) {
     color: var(--color-copper-light);
   }
 
@@ -278,15 +279,15 @@
   .field[aria-invalid='true'] {
     border-color: var(--color-danger);
   }
-  .dark .field {
+  .dark .field:not(.light .field) {
     background: var(--color-graphite);
     color: var(--color-white);
     border-color: rgb(255 255 255 / 0.22);
   }
-  .dark .field::placeholder {
+  .dark .field:not(.light .field)::placeholder {
     color: #9aa2ab;
   }
-  .dark .field:focus {
+  .dark .field:not(.light .field):focus {
     border-color: var(--color-copper);
   }
 

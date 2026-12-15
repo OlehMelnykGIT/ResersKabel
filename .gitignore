@@ -9,3 +9,4 @@ lead-config.php
 *.log
 .vscode/*
 !.vscode/extensions.json
+.venv-fonts/

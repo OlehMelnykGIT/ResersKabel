@@ -58,7 +58,7 @@ const msgs = {
   action={LEAD_ENDPOINT}
   method="post"
   enctype="multipart/form-data"
-  class:list={['lead-form', theme === 'dark' && 'dark']}
+  class:list={['lead-form', theme === 'dark' ? 'dark' : 'light']}
   data-lead-form
   data-msgs={JSON.stringify(msgs)}
   aria-labelledby={title ? id('title') : undefined}

@@ -19,16 +19,12 @@ import { localBusiness } from '~/lib/schema';
 import { resolveLegacyImage } from '~/lib/legacyImage';
 import ogDefault from '~/assets/og-default.png';
 
-import unbounded600 from '@fontsource/unbounded/files/unbounded-cyrillic-600-normal.woff2?url';
-import unbounded700 from '@fontsource/unbounded/files/unbounded-cyrillic-700-normal.woff2?url';
-import unbounded600l from '@fontsource/unbounded/files/unbounded-latin-600-normal.woff2?url';
-import unbounded700l from '@fontsource/unbounded/files/unbounded-latin-700-normal.woff2?url';
-import onest400 from '@fontsource/onest/files/onest-cyrillic-400-normal.woff2?url';
-import onest500 from '@fontsource/onest/files/onest-cyrillic-500-normal.woff2?url';
-import onest600 from '@fontsource/onest/files/onest-cyrillic-600-normal.woff2?url';
-import onest400l from '@fontsource/onest/files/onest-latin-400-normal.woff2?url';
-import onest500l from '@fontsource/onest/files/onest-latin-500-normal.woff2?url';
-import onest600l from '@fontsource/onest/files/onest-latin-600-normal.woff2?url';
+// Один файл на вагу (латиниця + кирилиця), див. scripts/fonts/subset-fonts.py
+import unbounded600 from '~/assets/fonts/unbounded-600.woff2?url';
+import unbounded700 from '~/assets/fonts/unbounded-700.woff2?url';
+import onest400 from '~/assets/fonts/onest-400.woff2?url';
+import onest500 from '~/assets/fonts/onest-500.woff2?url';
+import onest600 from '~/assets/fonts/onest-600.woff2?url';
 
 export interface Props {
   lang: Lang;
@@ -81,25 +77,17 @@ const logoUrl = new URL(logo.src, Astro.site).href;
 
 const schema = [localBusiness(site, lang, logoUrl, ogUrl), ...jsonLd];
 
-const latin =
-  'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
-const cyr = 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116';
-const faces: [string, number, string, string][] = [
-  ['Unbounded', 600, unbounded600, cyr],
-  ['Unbounded', 700, unbounded700, cyr],
-  ['Unbounded', 600, unbounded600l, latin],
-  ['Unbounded', 700, unbounded700l, latin],
-  ['Onest', 400, onest400, cyr],
-  ['Onest', 500, onest500, cyr],
-  ['Onest', 600, onest600, cyr],
-  ['Onest', 400, onest400l, latin],
-  ['Onest', 500, onest500l, latin],
-  ['Onest', 600, onest600l, latin],
+const faces: [string, number, string][] = [
+  ['Unbounded', 600, unbounded600],
+  ['Unbounded', 700, unbounded700],
+  ['Onest', 400, onest400],
+  ['Onest', 500, onest500],
+  ['Onest', 600, onest600],
 ];
 const fontCss = faces
   .map(
-    ([f, w, u, r]) =>
-      `@font-face{font-family:'${f}';font-style:normal;font-display:swap;font-weight:${w};src:url(${u}) format('woff2');unicode-range:${r}}`,
+    ([f, w, u]) =>
+      `@font-face{font-family:'${f}';font-style:normal;font-display:swap;font-weight:${w};src:url(${u}) format('woff2')}`,
   )
   .join('');
 

@@ -47,6 +47,11 @@ ErrorDocument 404 /404.html
 RewriteEngine On
 RewriteBase /
 
+# Після внутрішнього переписування (/price → price.html) Apache проганяє правила ще раз.
+# На цьому другому проході нічого не робимо, інакше /products/x.html потрапить у редіректи.
+RewriteCond %{ENV:REDIRECT_STATUS} =200
+RewriteRule ^ - [L]
+
 # --- 1. Без www, лише https ------------------------------------------------
 RewriteCond %{HTTP_HOST} ^www\\.(.+)$ [NC]
 RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L,NE]

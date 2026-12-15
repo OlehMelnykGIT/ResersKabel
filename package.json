@@ -16,7 +16,8 @@
     "check:urls": "tsx scripts/check-urls.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:apache": "bash scripts/test-apache.sh"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

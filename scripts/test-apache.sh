@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Перевірка dist/.htaccess на СПРАВЖНЬОМУ Apache (як на хостингу), локально.
+# Потрібен httpd з mod_rewrite (на macOS є з коробки: /usr/sbin/httpd; на Linux — apache2).
+#
+#   npm run build && npm run test:apache
+#
+# Що перевіряє: кожна сторінка з dist відкривається за чистою адресою (200),
+# усі старі адреси — 200/301/404 як очікується, ключові редіректи ведуть куди треба.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+HTTPD="${HTTPD:-$(command -v httpd || command -v apache2 || true)}"
+[ -n "$HTTPD" ] || { echo "test-apache: httpd не знайдено — пропускаю"; exit 0; }
+MODS="${APACHE_MODULES:-$( [ -d /usr/libexec/apache2 ] && echo /usr/libexec/apache2 || echo /usr/lib/apache2/modules )}"
+PORT="${PORT:-8089}"
+TMP="$(mktemp -d)"
+trap '"$HTTPD" -f "$TMP/httpd.conf" -k stop >/dev/null 2>&1 || true; rm -rf "$TMP"' EXIT
+
+# macOS не дає httpd читати ~/Desktop тощо — копіюємо dist у тимчасову папку
+cp -R "$ROOT/dist" "$TMP/www"
+mkdir -p "$TMP/logs"
+cat > "$TMP/httpd.conf" <<EOF
+ServerRoot "$TMP"
+Listen 127.0.0.1:$PORT
+LoadModule mpm_prefork_module $MODS/mod_mpm_prefork.so
+LoadModule authz_core_module $MODS/mod_authz_core.so
+LoadModule unixd_module $MODS/mod_unixd.so
+LoadModule mime_module $MODS/mod_mime.so
+LoadModule dir_module $MODS/mod_dir.so
+LoadModule rewrite_module $MODS/mod_rewrite.so
+LoadModule headers_module $MODS/mod_headers.so
+LoadModule expires_module $MODS/mod_expires.so
+LoadModule filter_module $MODS/mod_filter.so
+LoadModule deflate_module $MODS/mod_deflate.so
+LoadModule setenvif_module $MODS/mod_setenvif.so
+LoadModule log_config_module $MODS/mod_log_config.so
+ServerName resurskabel.com.ua
+PidFile $TMP/httpd.pid
+ErrorLog $TMP/logs/error.log
+TypesConfig /dev/null
+DocumentRoot "$TMP/www"
+<Directory "$TMP/www">
+  AllowOverride All
+  Require all granted
+</Directory>
+DirectoryIndex index.html
+# Імітуємо HTTPS-проксі хостингу
+RequestHeader set X-Forwarded-Proto https early
+EOF
+"$HTTPD" -f "$TMP/httpd.conf" -k start
+sleep 1
+
+BASE="http://127.0.0.1:$PORT"
+fail=0
+code() { curl -s -o /dev/null -w '%{http_code}' -H 'Host: resurskabel.com.ua' "$BASE$1"; }
+loc() { curl -s -o /dev/null -w '%{redirect_url}' -H 'Host: resurskabel.com.ua' "$BASE$1"; }
+expect() { # шлях код [куди]
+  local c l
+  c="$(code "$1")"
+  if [ "$c" != "$2" ]; then echo "✗ $1 → $c (очікувалось $2)"; fail=1; return; fi
+  if [ -n "${3:-}" ]; then
+    l="$(loc "$1")"
+    [ "$l" = "https://resurskabel.com.ua$3" ] || { echo "✗ $1 → $l (очікувалось $3)"; fail=1; }
+  fi
+}
+
+n=0
+while IFS= read -r f; do
+  case "$f" in
+    index.html) u=/ ;; ru.html) u=/ru/ ;; 404.html | ru/404.html) continue ;; *) u="/${f%.html}" ;;
+  esac
+  n=$((n + 1)); expect "$u" 200
+done < <(cd "$TMP/www" && find . -name '*.html' | sed 's#^\./##')
+echo "Сторінок перевірено: $n"
+
+# Старі адреси сайту: сторінка або 301; /404 — справжній 404
+while IFS= read -r u; do
+  c="$(code "$u")"
+  case "$u" in */404) [ "$c" = 404 ] || { echo "✗ $u → $c"; fail=1; } ;;
+    *) [[ "$c" = 200 || "$c" = 301 ]] || { echo "✗ $u → $c"; fail=1; } ;; esac
+done < <(node -e "for (const u of require('$ROOT/content/legacy_urls.json').old_site_urls) console.log(u)")
+
+expect /index.html 301 /
+expect /price.html 301 /price
+expect /price/ 301 /price
+expect /ru 301 /ru/
+expect /ru.html 301 /ru/
+expect /categories/kabel 301 /price
+expect /ru/categories/kolorovyy-metal 301 /ru/price
+expect /services/all 301 /
+expect /products/kabel-vvg-3x2-5 301 /service/pryiom-kabeliu
+expect /products/nevidomyi-tovar 301 /categories/recycle-cable-equipment
+expect /products/vibratsiynyy-stil-dlya-rozdilennya-kabelnoyi-sumishi 301 /categories/recycle-cable-equipment
+expect /nema-takoi-storinky 404
+expect /service 404
+expect /.htaccess 403
+[ "$(curl -s -o /dev/null -w '%{redirect_url}' -H 'Host: www.resurskabel.com.ua' "$BASE/price")" = "https://resurskabel.com.ua/price" ] ||
+  { echo "✗ www → без www"; fail=1; }
+
+if [ "$fail" = 0 ]; then echo "✓ Apache: усі перевірки пройдено"; else echo "✗ Є помилки (лог: $TMP/logs/error.log)"; exit 1; fi

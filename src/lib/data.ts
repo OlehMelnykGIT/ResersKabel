@@ -71,22 +71,31 @@ export const telegramHref = (v: string) =>
 /* -------------------------------------------------------- допоміжне */
 export const shortText = (html: string) => plainText(html);
 
-/** Продуктивність з назви/опису машини: «640–960 КГ/ДЕНЬ», «200 кг/год». */
+/** Число з необов'язковими групами тисяч: «1600», «9 600», «10 400». */
+const NUM = String.raw`\d{1,3}(?:[ \u00a0]\d{3})+|\d+`;
+/** Діапазон «1600-2400 кг/день». Перше число не може бути частиною моделі (V-X20, S3000-…). */
+const PER_DAY = new RegExp(
+  String.raw`(?<![\p{L}\d-])(${NUM})\s*[–-]\s*(${NUM})\s*(?:КГ|кг)\s*\/\s*(?:ДЕНЬ|день)`,
+  'u',
+);
+
+/** Продуктивність з назви/опису машини: «200–300 кг/год · 1600–2400 кг/день». */
 export function productPerformance(p: Product, lang: Lang): string | undefined {
   const name = p.i18n[lang].name;
-  const day = name.match(/(\d[\d\s]*[–-]\s*\d[\d\s]*)\s*(КГ|кг)\s*\/\s*(ДЕНЬ|день)/);
+  const dm = name.match(PER_DAY);
+  const day = dm ? [dm[0], `${dm[1]}–${dm[2]}`] : null;
   const text = plainText(p.i18n[lang].short_description);
   const hour = text.match(/(\d[\d,]*(?:\s*[–-]\s*\d[\d,]*)?)\s*кг\s*\/\s*(год|ч)\b/);
   const parts: string[] = [];
   if (hour) parts.push(`${hour[1]!.replace(/\s+/g, '')} кг/${hour[2]}`);
-  if (day) parts.push(`${day[1]!.replace(/\s+/g, '')} кг/${lang === 'uk' ? 'день' : 'день'}`);
+  if (day) parts.push(`${day[1]!.replace(/\s+/g, '')} кг/день`);
   return parts.length ? parts.join(' · ') : undefined;
 }
 
 /** Коротка назва машини без продуктивності: «Машина для переробки проводів V-C06». */
 export const productShortName = (p: Product, lang: Lang) =>
   p.i18n[lang].name
-    .replace(/,?\s*\d[\d\s]*[–-]\s*\d[\d\s]*\s*(КГ|кг)\s*\/\s*(ДЕНЬ|день)\s*$/i, '')
+    .replace(new RegExp(String.raw`,?\s*${PER_DAY.source}\s*$`, 'u'), '')
     .replace(/\s{2,}/g, ' ')
     .trim();
 

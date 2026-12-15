@@ -22,7 +22,10 @@ const t = useT(lang);
       <li class="flex items-center gap-1.5">
         {i > 0 && <Icon name="lucide:chevron-right" class="size-3.5 opacity-60" aria-hidden="true" />}
         {i < items.length - 1 ? (
-          <a href={c.href} class="underline-offset-4 opacity-80 hover:underline hover:opacity-100">
+          <a
+            href={c.href}
+            class="underline underline-offset-4 decoration-current/30 hover:decoration-current"
+          >
             {c.name}
           </a>
         ) : (

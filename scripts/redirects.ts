@@ -102,7 +102,7 @@ export function buildRedirects(): Redirect[] {
  * У .htaccess це правило з умовою «файлу немає» (див. build-htaccess.ts).
  */
 export const UNKNOWN_PRODUCT_FALLBACK = {
-  pattern: '^(ru/)?products/[^/]+/?$',
+  pattern: '^(ru/)?products/[^/.]+/?$',
   target: `/$1${CATALOG.slice(1)}`,
 };
 
