@@ -1,0 +1,59 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import tailwindcss from '@tailwindcss/vite';
+import sitemap from '@astrojs/sitemap';
+import icon from 'astro-icon';
+import { readFileSync } from 'node:fs';
+
+const SITE = 'https://resurskabel.com.ua';
+
+/** Неопубліковані машини — не потрапляють у sitemap (сторінки для них і так не генеруються). */
+const products = JSON.parse(readFileSync(new URL('./content/products.json', import.meta.url), 'utf8'));
+const hiddenProductPaths = products
+  .filter((/** @type {{is_published: boolean}} */ p) => !p.is_published)
+  .map((/** @type {{slug: string}} */ p) => `/products/${p.slug}`);
+
+/** Сторінки з is_indexed: false (terms, cookies-terms, 404) — без sitemap і з noindex. */
+const NOINDEX = ['/terms', '/cookies-terms', '/404'];
+
+export default defineConfig({
+  site: SITE,
+  output: 'static',
+  // URL без слеша в кінці: /price, /service/…; .htaccess віддає відповідний .html без редіректу.
+  // Головна RU — /ru/ (як на старому сайті), див. scripts/build-htaccess.ts.
+  trailingSlash: 'never',
+  build: {
+    format: 'file',
+    // Увесь CSS інлайниться — немає блокуючих запитів (Lighthouse/LCP).
+    inlineStylesheets: 'always',
+  },
+  i18n: {
+    locales: ['uk', 'ru'],
+    defaultLocale: 'uk',
+    routing: { prefixDefaultLocale: false },
+  },
+  prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
+  integrations: [
+    icon({ include: { lucide: ['*'] } }),
+    sitemap({
+      i18n: { defaultLocale: 'uk', locales: { uk: 'uk-UA', ru: 'ru-UA' } },
+      filter: (page) => {
+        const path = new URL(page).pathname.replace(/^\/ru(?=\/|$)/, '') || '/';
+        if (path.startsWith('/dev')) return false;
+        if (NOINDEX.includes(path)) return false;
+        if (hiddenProductPaths.includes(path)) return false;
+        return true;
+      },
+      serialize: (item) => {
+        // Канонічна адреса головної RU — зі слешем: /ru/
+        const fix = (/** @type {string} */ u) => (u === `${SITE}/ru` ? `${SITE}/ru/` : u);
+        item.url = fix(item.url);
+        if (item.links) item.links = item.links.map((l) => ({ ...l, url: fix(l.url) }));
+        return item;
+      },
+    }),
+  ],
+  vite: {
+    plugins: [tailwindcss()],
+  },
+});
