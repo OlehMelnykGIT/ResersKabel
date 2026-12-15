@@ -1,0 +1,89 @@
+---
+import { Icon } from 'astro-icon/components';
+import Base from '~/layouts/Base.astro';
+import Hero from '~/components/Hero.astro';
+import Faq from '~/components/Faq.astro';
+import CtaBlock from '~/components/CtaBlock.astro';
+import type { Lang } from '~/i18n/utils';
+import { localizePath, useT } from '~/i18n/utils';
+import { getFaqs, getHero, getPage, getSite, telHref, telegramHref, viberHref } from '~/lib/data';
+import { extractSections, isCtaSection } from '~/lib/extract';
+import { breadcrumbList, faqPage } from '~/lib/schema';
+import { cleanMeta } from '~/lib/seo';
+import { plainText } from '~/lib/sanitize';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const site = await getSite();
+const page = await getPage('faq');
+const text = page.i18n[lang];
+const hero = await getHero('services');
+const items = (await getFaqs()).map((f) => ({ q: f.i18n[lang].question, a: f.i18n[lang].answer }));
+const sections = extractSections(page.body_html[lang], { lang });
+const main = sections.find((s) => s.placeholders.includes('{faqs}'));
+const help = main?.items[0];
+const cta = sections.find(isCtaSection);
+const crumbs = [
+  { name: t('nav.home'), href: localizePath('/', lang) },
+  { name: 'FAQ', href: localizePath('/faq', lang) },
+];
+---
+
+<Base
+  lang={lang}
+  title={cleanMeta(text.title)}
+  description={text.description}
+  path="/faq"
+  jsonLd={[breadcrumbList(crumbs.map((c) => ({ name: c.name, path: c.href }))), faqPage(items)]}
+>
+  <Hero
+    lang={lang}
+    title={text.h1}
+    eyebrow={main?.label}
+    lead={main?.chips[0]}
+    image={hero?.image}
+    imageAlt=""
+    crumbs={crumbs}
+    size="sm"
+  />
+
+  <section class="on-light section bg-paper" aria-label={text.h1}>
+    <div class="container-site grid gap-10 lg:grid-cols-[1.7fr_1fr] lg:gap-14">
+      <Faq items={items} />
+      {
+        help && (
+          <aside class="dark self-start rounded-2xl bg-graphite p-7 text-white lg:sticky lg:top-28">
+            <Icon name="lucide:circle-help" class="size-8 text-copper" aria-hidden="true" />
+            <h2 class="mt-4 text-xl">{help.title}</h2>
+            {help.text.map((p) => (
+              <p class="mt-3 text-white/75" set:html={p} />
+            ))}
+            <div class="mt-6 grid gap-3">
+              <a href={telHref(site.phones[0]!)} class="btn btn-primary w-full">
+                <Icon name="lucide:phone" class="size-5" aria-hidden="true" />
+                {t('cta.callFull')}
+              </a>
+              <div class="grid grid-cols-2 gap-3">
+                <a href={viberHref(site.socials.viber)} class="btn btn-viber btn-sm">Viber</a>
+                <a href={telegramHref(site.socials.telegram)} target="_blank" rel="noopener noreferrer" class="btn btn-telegram btn-sm">
+                  Telegram
+                </a>
+              </div>
+            </div>
+          </aside>
+        )
+      }
+    </div>
+  </section>
+
+  <CtaBlock
+    lang={lang}
+    uid="faq"
+    eyebrow={cta?.label}
+    title={cta?.title ?? t('form.title')}
+    text={cta?.paragraphs[0] ? plainText(cta.paragraphs[0]) : undefined}
+  />
+</Base>

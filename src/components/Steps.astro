@@ -1,0 +1,62 @@
+---
+/** Кроки процесу з номерами (і, за наявності, фото). */
+import LegacyPicture from './LegacyPicture.astro';
+import { tryLegacyImage } from '~/lib/legacyImage';
+
+interface Step {
+  title: string;
+  text?: string;
+  img?: { src: string; alt: string };
+}
+interface Props {
+  steps: Step[];
+  dark?: boolean;
+  headingLevel?: 'h3' | 'h4';
+}
+const { steps, dark = false, headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const cols = steps.length === 5 ? 'lg:grid-cols-5' : steps.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4';
+---
+
+<ol class:list={['grid gap-5 sm:grid-cols-2', cols]}>
+  {
+    steps.map((s, i) => {
+      const img = s.img ? tryLegacyImage(s.img.src) : undefined;
+      return (
+        <li class:list={['reveal relative flex flex-col overflow-hidden', dark ? 'card-dark' : 'card']}>
+          {img && (
+            <div class="aspect-[16/10] overflow-hidden">
+              <LegacyPicture
+                src={img}
+                alt={s.img!.alt}
+                sizes="(min-width: 1024px) 280px, (min-width: 640px) 45vw, 92vw"
+                widths={[320, 480, 640]}
+                aspect={16 / 10}
+                class="h-full w-full object-cover"
+              />
+            </div>
+          )}
+          <div class="relative flex flex-1 flex-col p-6">
+            <span
+              class:list={[
+                'font-display text-[2.5rem] leading-none font-bold tabular',
+                dark ? 'text-copper' : 'text-copper-ink',
+              ]}
+              aria-hidden="true"
+            >
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <H class:list={['mt-4 text-lg', dark ? 'text-white' : 'text-graphite']}>{s.title}</H>
+            {s.text && <p class:list={['mt-2 text-[0.9375rem]', dark ? 'text-white/70' : 'text-steel-ink']} set:html={s.text} />}
+            {i < steps.length - 1 && (
+              <span
+                class:list={['absolute top-[2.6rem] right-6 hidden h-px w-1/3 lg:block', dark ? 'bg-copper/40' : 'bg-copper/50']}
+                aria-hidden="true"
+              />
+            )}
+          </div>
+        </li>
+      );
+    })
+  }
+</ol>

@@ -1,0 +1,47 @@
+/*
+ * Дизайн-токени «Ресурс Кабель»: графіт + мідь.
+ * Контраст (WCAG AA) перевірено:
+ *   copper  #C8743A на graphite      5.3:1  ✓ (текст і кнопки на темному)
+ *   graphite на copper (кнопка)      5.3:1  ✓
+ *   white на copper-hover #B0602A    4.6:1  ✓
+ *   copper-ink #9A4F1F на paper      5.4:1  ✓ (посилання/акцент на світлому)
+ *   steel #8A949E на graphite        6.0:1  ✓   (на світлому — лише steel-ink #5B636B, 5.5:1)
+ */
+@theme {
+  /* Кольори */
+  --color-graphite: #121417;
+  --color-anthracite: #1e2227;
+  --color-anthracite-2: #2a2f36;
+  --color-paper: #f6f4f0;
+  --color-paper-2: #ece8e1;
+  --color-white: #ffffff;
+  --color-copper: #c8743a;
+  --color-copper-hover: #b0602a;
+  --color-copper-light: #e9b48a;
+  --color-copper-ink: #9a4f1f;
+  --color-steel: #8a949e;
+  --color-steel-ink: #5b636b;
+  --color-ink: #1a1d21;
+  --color-success: #2f9e6b;
+  --color-danger: #c2412d;
+  --color-line-dark: rgb(255 255 255 / 0.1);
+  --color-line-light: rgb(18 20 23 / 0.12);
+
+  /* Шрифти */
+  --font-display: 'Unbounded', 'Unbounded Fallback', system-ui, sans-serif;
+  --font-sans: 'Onest', 'Onest Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Сітка */
+  --container-site: 1240px;
+  --spacing-section: 4rem; /* 64px мобільний */
+  --spacing-section-lg: 7rem; /* 112px десктоп */
+
+  /* Радіуси й тіні */
+  --radius-card: 1rem;
+  --radius-btn: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(18 20 23 / 0.06), 0 12px 32px -12px rgb(18 20 23 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(18 20 23 / 0.08), 0 24px 48px -16px rgb(18 20 23 / 0.3);
+
+  /* Анімації */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}

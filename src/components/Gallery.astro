@@ -1,0 +1,145 @@
+---
+/**
+ * Галерея товару: головне фото + мініатюри + лайтбокс (<dialog>).
+ * Без JS мініатюри — звичайні посилання на велике фото.
+ */
+import { Icon } from 'astro-icon/components';
+import { getImage } from 'astro:assets';
+import LegacyPicture from './LegacyPicture.astro';
+import type { Lang } from '~/i18n/utils';
+import { useT } from '~/i18n/utils';
+import { resolveLegacyImage } from '~/lib/legacyImage';
+
+interface Props {
+  lang: Lang;
+  images: string[];
+  alt: string;
+}
+const { lang, images, alt } = Astro.props;
+const t = useT(lang);
+const list = await Promise.all(
+  images.map(async (src) => {
+    const meta = resolveLegacyImage(src);
+    const full = await getImage({ src: meta, width: Math.min(meta.width, 1600), format: 'webp', quality: 82 });
+    return { meta, full: full.src, w: full.attributes.width as number, h: full.attributes.height as number };
+  }),
+);
+const first = list[0]!;
+---
+
+<div class="grid gap-3" data-gallery>
+  <a
+    href={first.full}
+    class="group relative block aspect-square overflow-hidden rounded-2xl bg-white shadow-[var(--shadow-card)] sm:aspect-[4/3]"
+    data-gallery-item="0"
+    aria-label={t('a11y.openPhoto', { n: 1, total: list.length })}
+  >
+    <LegacyPicture
+      src={first.meta}
+      alt={alt}
+      sizes="(min-width: 1024px) 600px, 100vw"
+      widths={[480, 720, 960, 1200]}
+      priority
+      class="h-full w-full object-contain p-4 sm:p-6"
+    />
+    <span class="absolute right-3 bottom-3 flex size-10 items-center justify-center rounded-full bg-graphite/80 text-white opacity-80 transition-opacity group-hover:opacity-100" aria-hidden="true">
+      <Icon name="lucide:zoom-in" class="size-5" />
+    </span>
+  </a>
+  {
+    list.length > 1 && (
+      <ul class="grid grid-cols-4 gap-2 sm:grid-cols-6" aria-label={t('product.gallery')}>
+        {list.map((img, i) => (
+          <li>
+            <a
+              href={img.full}
+              class="block aspect-square overflow-hidden rounded-lg border-2 border-transparent bg-white transition-colors hover:border-copper"
+              data-gallery-item={i}
+              aria-label={t('a11y.openPhoto', { n: i + 1, total: list.length })}
+            >
+              <LegacyPicture src={img.meta} alt="" sizes="96px" widths={[96, 192]} aspect={1} fit="contain" class="h-full w-full object-contain p-1" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  <dialog
+    class="m-auto h-[100dvh] max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-graphite/95"
+    aria-label={t('product.gallery')}
+    data-lightbox
+    data-sources={JSON.stringify(list.map((i) => ({ src: i.full, w: i.w, h: i.h })))}
+  >
+    <div class="flex h-full flex-col">
+      <div class="flex items-center justify-between p-3 text-white">
+        <p class="pl-2 text-sm tabular" data-lightbox-counter aria-live="polite"></p>
+        <button type="button" class="flex size-12 items-center justify-center rounded-full hover:bg-white/10" data-lightbox-close>
+          <Icon name="lucide:x" class="size-6" aria-hidden="true" />
+          <span class="sr-only">{t('a11y.close')}</span>
+        </button>
+      </div>
+      <div class="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-6 sm:px-16">
+        <img src="" alt={alt} class="max-h-full max-w-full rounded-lg bg-white object-contain" data-lightbox-img decoding="async" />
+        {
+          list.length > 1 && (
+            <>
+              <button type="button" class="absolute left-2 flex size-12 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:left-4" data-lightbox-prev>
+                <Icon name="lucide:chevron-left" class="size-6" aria-hidden="true" />
+                <span class="sr-only">{t('a11y.prev')}</span>
+              </button>
+              <button type="button" class="absolute right-2 flex size-12 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:right-4" data-lightbox-next>
+                <Icon name="lucide:chevron-right" class="size-6" aria-hidden="true" />
+                <span class="sr-only">{t('a11y.next')}</span>
+              </button>
+            </>
+          )
+        }
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
+    const dlg = root.querySelector<HTMLDialogElement>('[data-lightbox]');
+    if (!dlg || typeof dlg.showModal !== 'function') continue;
+    const sources = JSON.parse(dlg.dataset.sources ?? '[]') as { src: string; w: number; h: number }[];
+    const img = dlg.querySelector<HTMLImageElement>('[data-lightbox-img]')!;
+    const counter = dlg.querySelector<HTMLElement>('[data-lightbox-counter]')!;
+    let index = 0;
+    const show = (i: number) => {
+      index = (i + sources.length) % sources.length;
+      const s = sources[index]!;
+      img.src = s.src;
+      img.width = s.w;
+      img.height = s.h;
+      counter.textContent = `${index + 1} / ${sources.length}`;
+    };
+    root.querySelectorAll<HTMLAnchorElement>('[data-gallery-item]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        show(Number(a.dataset.galleryItem));
+        dlg.showModal();
+      });
+    });
+    dlg.querySelector('[data-lightbox-close]')?.addEventListener('click', () => dlg.close());
+    dlg.querySelector('[data-lightbox-prev]')?.addEventListener('click', () => show(index - 1));
+    dlg.querySelector('[data-lightbox-next]')?.addEventListener('click', () => show(index + 1));
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(index - 1);
+      if (e.key === 'ArrowRight') show(index + 1);
+    });
+    dlg.addEventListener('click', (e) => {
+      if (e.target === dlg) dlg.close();
+    });
+    let x0: number | null = null;
+    dlg.addEventListener('touchstart', (e) => (x0 = e.touches[0]?.clientX ?? null), { passive: true });
+    dlg.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = (e.changedTouches[0]?.clientX ?? x0) - x0;
+      if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+      x0 = null;
+    });
+  }
+</script>

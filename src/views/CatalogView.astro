@@ -1,0 +1,95 @@
+---
+/** Каталог обладнання: /categories/recycle-cable-equipment */
+import Base from '~/layouts/Base.astro';
+import Hero from '~/components/Hero.astro';
+import ProductCard from '~/components/ProductCard.astro';
+import SectionHead from '~/components/SectionHead.astro';
+import CtaBlock from '~/components/CtaBlock.astro';
+import type { Lang } from '~/i18n/utils';
+import { localizePath, useT } from '~/i18n/utils';
+import { catalogPath, getEquipmentCategory, getHero, getProducts } from '~/lib/data';
+import { extractSections } from '~/lib/extract';
+import { breadcrumbList } from '~/lib/schema';
+import { absUrl, withBrand } from '~/lib/seo';
+import { plainText } from '~/lib/sanitize';
+import { productPath, productShortName } from '~/lib/data';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const cat = await getEquipmentCategory();
+const text = cat.i18n[lang];
+const hero = await getHero('recycle-cable-equipment');
+const products = await getProducts();
+
+const [body] = extractSections(cat.body_html[lang], { lang });
+const paras = body?.paragraphs ?? [];
+// Абзаци, що складаються лише з <strong>, — це підзаголовки
+const isSubhead = (p: string) => /^<strong>[^<]*<\/strong>$/.test(p.trim());
+const lead = paras[0] ? plainText(paras[0]) : undefined;
+const rest = paras.slice(1);
+
+const crumbs = [
+  { name: t('nav.home'), href: localizePath('/', lang) },
+  { name: text.name, href: catalogPath(lang) },
+];
+const jsonLd = [
+  breadcrumbList(crumbs.map((c) => ({ name: c.name, path: c.href }))),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: text.h1,
+    itemListElement: products.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: absUrl(productPath(p.slug, lang)),
+      name: productShortName(p, lang),
+    })),
+  },
+];
+---
+
+<Base lang={lang} title={withBrand(text.title === text.name ? text.h1 : text.title)} description={text.description} path="/categories/recycle-cable-equipment" jsonLd={jsonLd}>
+  <Hero
+    lang={lang}
+    title={text.h1}
+    lead={lead}
+    image={hero?.image}
+    imageAlt={hero?.i18n[lang]?.image_alt || hero?.i18n.uk.image_alt || text.h1}
+    crumbs={crumbs}
+    size="md"
+  />
+
+  <section class="on-light section bg-paper" aria-labelledby="catalog-title">
+    <div class="container-site">
+      <SectionHead eyebrow={text.name} title={t('product.catalogSubtitle')} id="catalog-title" />
+      <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          products.map((p) => (
+            <li>
+              <ProductCard lang={lang} product={p} headingLevel="h3" />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  {
+    rest.length > 0 && (
+      <section class="on-light section bg-white">
+        <div class="container-site max-w-4xl">
+          <div class="space-y-4 text-lg text-steel-ink [&_strong]:font-semibold [&_strong]:text-graphite">
+            {rest.map((p) =>
+              isSubhead(p) ? <h2 class="pt-6 text-2xl text-graphite first:pt-0">{plainText(p)}</h2> : <p set:html={p} />,
+            )}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBlock lang={lang} uid="catalog" title={t('product.consultTitle')} text={t('product.consultText')} product={text.name} />
+</Base>

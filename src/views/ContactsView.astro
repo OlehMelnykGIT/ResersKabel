@@ -1,0 +1,101 @@
+---
+import { Icon } from 'astro-icon/components';
+import Base from '~/layouts/Base.astro';
+import Hero from '~/components/Hero.astro';
+import MapEmbed from '~/components/MapEmbed.astro';
+import CtaBlock from '~/components/CtaBlock.astro';
+import type { Lang } from '~/i18n/utils';
+import { localizePath, useT } from '~/i18n/utils';
+import { getHero, getPage, getSite, telHref, telegramHref, viberHref, whatsappHref } from '~/lib/data';
+import { extractSections } from '~/lib/extract';
+import { breadcrumbList } from '~/lib/schema';
+import { cleanMeta } from '~/lib/seo';
+import { SCHEDULE_DAYS } from '~/config';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const site = await getSite();
+const page = await getPage('contacts');
+const text = page.i18n[lang];
+const hero = await getHero('contacts');
+const heroText = hero?.i18n[lang];
+// alt у старому JSON — заглушка «Alt зображення»; замінюємо змістовним
+const heroAlt = heroText?.image_alt && !/^alt\s/i.test(heroText.image_alt) ? heroText.image_alt : site.name;
+const formTitle = extractSections(page.body_html[lang], { lang }).find((s) => s.title)?.title ?? t('contacts.formTitle');
+const crumbs = [
+  { name: t('nav.home'), href: localizePath('/', lang) },
+  { name: text.h1, href: localizePath('/contacts', lang) },
+];
+const card = 'card flex gap-4 p-6';
+---
+
+<Base lang={lang} title={cleanMeta(text.title)} description={text.description} path="/contacts" jsonLd={[breadcrumbList(crumbs.map((c) => ({ name: c.name, path: c.href })))]}>
+  <Hero lang={lang} title={text.h1} image={hero?.image} imageAlt={heroAlt} crumbs={crumbs} size="sm" />
+
+  <section class="on-light section bg-paper" aria-label={text.h1}>
+    <div class="container-site grid gap-8 lg:grid-cols-[1fr_1.25fr] lg:gap-12">
+      <div class="grid content-start gap-4">
+        <div class={card}>
+          <Icon name="lucide:phone" class="mt-1 size-6 shrink-0 text-copper-ink" aria-hidden="true" />
+          <div>
+            <h2 class="text-lg text-graphite">{t('contacts.phones')}</h2>
+            <ul class="mt-2 grid gap-1">
+              {
+                site.phones.map((p) => (
+                  <li>
+                    <a href={telHref(p)} class="text-lg font-semibold text-graphite tabular hover:text-copper-ink">
+                      {p}
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+        <div class={card}>
+          <Icon name="lucide:message-circle" class="mt-1 size-6 shrink-0 text-copper-ink" aria-hidden="true" />
+          <div>
+            <h2 class="text-lg text-graphite">{t('contacts.messengers')}</h2>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <a href={viberHref(site.socials.viber)} class="btn btn-viber btn-sm">Viber</a>
+              <a href={telegramHref(site.socials.telegram)} target="_blank" rel="noopener noreferrer" class="btn btn-telegram btn-sm">Telegram</a>
+              <a href={whatsappHref(site.socials.whatsapp)} target="_blank" rel="noopener noreferrer" class="btn btn-sm bg-[#1f7a4d] text-white hover:bg-[#186640]">WhatsApp</a>
+            </div>
+          </div>
+        </div>
+        <div class={card}>
+          <Icon name="lucide:mail" class="mt-1 size-6 shrink-0 text-copper-ink" aria-hidden="true" />
+          <div>
+            <h2 class="text-lg text-graphite">{t('contacts.email')}</h2>
+            {site.emails.map((e) => <a href={`mailto:${e}`} class="link mt-1 inline-block font-semibold">{e}</a>)}
+          </div>
+        </div>
+        <div class={card}>
+          <Icon name="lucide:map-pin" class="mt-1 size-6 shrink-0 text-copper-ink" aria-hidden="true" />
+          <div>
+            <h2 class="text-lg text-graphite">{t('contacts.address')}</h2>
+            <address class="mt-1 text-ink not-italic">{site.address[lang].address_1}</address>
+          </div>
+        </div>
+        <div class={card}>
+          <Icon name="lucide:clock" class="mt-1 size-6 shrink-0 text-copper-ink" aria-hidden="true" />
+          <div>
+            <h2 class="text-lg text-graphite">{t('contacts.schedule')}</h2>
+            <p class="mt-1 font-semibold text-graphite tabular">
+              {t(`schedule.days.${SCHEDULE_DAYS}`)}: {site.opening_hours.time_from}–{site.opening_hours.time_to}
+            </p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h2 class="sr-only">{t('contacts.map')}</h2>
+        <MapEmbed lang={lang} address={site.address[lang].address_1} />
+      </div>
+    </div>
+  </section>
+
+  <CtaBlock lang={lang} uid="contacts" title={formTitle} text={t('form.subtitle')} />
+</Base>

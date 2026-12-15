@@ -1,0 +1,71 @@
+---
+/** CTA «Дізнайтесь вартість за 15 хвилин»: текст + месенджери + форма. */
+import { Icon } from 'astro-icon/components';
+import LeadForm from './LeadForm.astro';
+import CableLines from './CableLines.astro';
+import type { Lang } from '~/i18n/utils';
+import { useT } from '~/i18n/utils';
+import { getSite, telHref, telegramHref, viberHref } from '~/lib/data';
+import { sentenceCase } from '~/lib/extract';
+
+interface Props {
+  lang: Lang;
+  uid: string;
+  eyebrow?: string;
+  title: string;
+  text?: string;
+  product?: string;
+  material?: string;
+  id?: string;
+}
+const { lang, uid, eyebrow, title, text, product, material, id = 'lead-form' } = Astro.props;
+const t = useT(lang);
+const site = await getSite();
+---
+
+<section id={id} class="dark relative isolate overflow-hidden bg-graphite text-white section" aria-labelledby={`${id}-title`}>
+  <div class="absolute -top-10 -left-24 -z-10 w-[640px] max-w-none opacity-50" aria-hidden="true">
+    <CableLines variant="wave" />
+  </div>
+  <div class="container-site grid items-start gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+    <div class="lg:sticky lg:top-28">
+      {eyebrow && <p class="eyebrow eyebrow-dark">{eyebrow}</p>}
+      <h2 id={`${id}-title`} class="title-section mt-3 text-white">{sentenceCase(title)}</h2>
+      {text && <p class="mt-5 max-w-xl text-lg text-white/75">{text}</p>}
+      <div class="mt-8 grid max-w-md gap-3">
+        {
+          site.phones.map((p) => (
+            <a href={telHref(p)} class="group flex items-center gap-4 rounded-xl border border-white/10 bg-anthracite px-5 py-4 transition-colors hover:border-copper">
+              <span class="flex size-10 items-center justify-center rounded-full bg-copper text-graphite">
+                <Icon name="lucide:phone-call" class="size-5" aria-hidden="true" />
+              </span>
+              <span class="font-display text-lg font-semibold tabular">{p}</span>
+            </a>
+          ))
+        }
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href={viberHref(site.socials.viber)} class="btn btn-viber">
+            <Icon name="lucide:message-circle" class="size-5" aria-hidden="true" />
+            Viber
+          </a>
+          <a href={telegramHref(site.socials.telegram)} target="_blank" rel="noopener noreferrer" class="btn btn-telegram">
+            <Icon name="lucide:send" class="size-5" aria-hidden="true" />
+            Telegram
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="on-light rounded-2xl bg-paper p-6 text-ink shadow-2xl sm:p-8">
+      <LeadForm
+        lang={lang}
+        uid={uid}
+        product={product}
+        material={material}
+        title={product ? t('product.consultTitle') : t('form.title')}
+        subtitle={product ? t('product.consultText') : t('form.subtitle')}
+        headingLevel="h3"
+        showMessengers={false}
+      />
+    </div>
+  </div>
+</section>

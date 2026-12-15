@@ -1,0 +1,11 @@
+---
+import ServiceView from '~/views/ServiceView.astro';
+import { getServices } from '~/lib/data';
+
+export async function getStaticPaths() {
+  return (await getServices()).map((s) => ({ params: { slug: s.slug } }));
+}
+const { slug } = Astro.params;
+---
+
+<ServiceView lang="uk" slug={slug} />

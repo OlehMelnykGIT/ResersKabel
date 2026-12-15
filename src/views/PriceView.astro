@@ -1,0 +1,240 @@
+---
+/**
+ * Прайс: вкладки груп (без JS — якорі), пошук за назвою (JS), дата оновлення цін,
+ * кожна група — окремий <table> з <caption>, Schema.org OfferCatalog.
+ */
+import { Icon } from 'astro-icon/components';
+import Base from '~/layouts/Base.astro';
+import Hero from '~/components/Hero.astro';
+import PriceTable from '~/components/PriceTable.astro';
+import CtaBlock from '~/components/CtaBlock.astro';
+import type { Lang } from '~/i18n/utils';
+import { localizePath, useT, type TKey } from "~/i18n/utils";
+import { descriptionFor, getHero, getPage, getServices, getSite, servicePath } from '~/lib/data';
+import { extractSections, norm } from '~/lib/extract';
+import { formatDate, formatPrice } from '~/lib/price';
+import { breadcrumbList, offerCatalog } from '~/lib/schema';
+import { withBrand } from '~/lib/seo';
+import { plainText } from '~/lib/sanitize';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const site = await getSite();
+const page = await getPage('price');
+const text = page.i18n[lang];
+const hero = await getHero('price');
+const services = await getServices();
+const updated = formatDate(site.pricesUpdatedAt);
+
+// Тексти зі старої сторінки прайсу (без плейсхолдерів {current-date}/{price-list})
+const body = extractSections(page.body_html[lang], { lang });
+const subtitle = body.find((s) => s.title)?.title;
+const notes = body
+  .flatMap((s) => [...s.paragraphs, ...s.chips])
+  .map((p) => plainText(p))
+  .filter((p) => p && !/\{[a-z-]+\}/.test(p) && !/актуальн\S* ц[іе]н\S* на/i.test(p));
+
+const homeName = t('nav.home');
+const crumbs = [
+  { name: homeName, href: localizePath('/', lang) },
+  { name: text.h1, href: localizePath('/price', lang) },
+];
+const groups = services.map((s) => ({
+  slug: s.slug,
+  tab: t(`groups.${s.slug}` as TKey),
+  name: s.i18n[lang].name,
+  rows: s.prices,
+}));
+
+const jsonLd = [
+  breadcrumbList(crumbs.map((c) => ({ name: c.name, path: c.href }))),
+  offerCatalog(
+    norm(subtitle ?? text.h1),
+    localizePath('/price', lang),
+    groups.map((g) => ({
+      name: g.name,
+      url: servicePath(g.slug, lang),
+      items: g.rows.map((r) => {
+        const p = formatPrice(r, lang);
+        return { name: r.i18n[lang].name, min: p.min, max: p.max, text: p.unit ? `${p.value} ${p.unit}` : p.value };
+      }),
+    })),
+  ),
+];
+const description = await descriptionFor('page:price', lang, text.description);
+---
+
+<Base lang={lang} title={withBrand(text.title)} description={description} path="/price" jsonLd={jsonLd}>
+  <Hero
+    lang={lang}
+    title={text.h1}
+    lead={subtitle}
+    image={hero?.image}
+    imageAlt={hero?.i18n[lang]?.image_alt || subtitle || text.h1}
+    crumbs={crumbs}
+    size="sm"
+  >
+    <p class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-graphite/60 px-4 py-2 font-semibold text-white">
+      <Icon name="lucide:calendar" class="size-4 text-copper" aria-hidden="true" />
+      <span class="tabular">{t('common.pricesUpdated', { date: updated })}</span>
+    </p>
+  </Hero>
+
+  <div class="on-light bg-paper">
+    <!-- Вкладки груп + пошук (липка панель) -->
+    <div class="sticky top-16 z-30 border-b border-graphite/10 bg-paper/95 backdrop-blur lg:top-[76px]" data-price-toolbar>
+      <div class="container-site flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:justify-between">
+        <nav aria-label={t('price.tabsLabel')} class="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0">
+          <ul class="flex gap-2 whitespace-nowrap">
+            <li>
+              <a href="#price-all" class="price-tab" aria-current="true" data-tab="all">{t('price.all')}</a>
+            </li>
+            {
+              groups.map((g) => (
+                <li>
+                  <a href={`#${g.slug}`} class="price-tab" data-tab={g.slug}>
+                    {g.tab}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+        <div class="relative w-full lg:w-80" data-search-wrap hidden>
+          <label for="price-search" class="sr-only">{t('price.search')}</label>
+          <Icon name="lucide:search" class="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-steel-ink" aria-hidden="true" />
+          <input
+            id="price-search"
+            type="search"
+            class="field min-h-11 py-2 pl-11"
+            placeholder={t('price.searchPlaceholder')}
+            autocomplete="off"
+            data-price-search
+          />
+        </div>
+      </div>
+    </div>
+
+    <section class="section pt-10 lg:pt-14" id="price-all" aria-labelledby="price-list-title">
+      <div class="container-site">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <h2 id="price-list-title" class="title-section max-w-3xl text-graphite">{subtitle ?? text.h1}</h2>
+          <p class="text-steel-ink">{t('price.unitNote')} {t('price.negotiableNote')}</p>
+        </div>
+
+        <div class="mt-8 grid gap-6" data-price-groups>
+          {
+            groups.map((g) => (
+              <section id={g.slug} aria-label={g.name} class="scroll-mt-44" data-group={g.slug}>
+                <PriceTable
+                  lang={lang}
+                  caption={g.name}
+                  captionHref={servicePath(g.slug, lang)}
+                  rows={g.rows}
+                  stickyTop="top-[8.5rem] lg:top-[8.75rem]"
+                />
+              </section>
+            ))
+          }
+        </div>
+        <p class="mt-6 rounded-xl bg-white p-5 text-steel-ink shadow-[var(--shadow-card)]" data-no-results role="status" hidden>
+          {t('price.noResults')}
+        </p>
+
+        {
+          notes.length > 0 && (
+            <div class="mt-10 grid gap-3 rounded-2xl border border-copper/30 bg-copper/5 p-6 text-ink lg:p-8">
+              {notes.map((n) => (
+                <p class="flex gap-3">
+                  <Icon name="lucide:info" class="mt-1 size-5 shrink-0 text-copper-ink" aria-hidden="true" />
+                  <span>{n}</span>
+                </p>
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </section>
+  </div>
+
+  <CtaBlock lang={lang} uid="price" title={t('form.title')} text={t('form.subtitle')} />
+</Base>
+
+<style>
+  .price-tab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid rgb(18 20 23 / 0.15);
+    background: #fff;
+    font-weight: 600;
+    color: var(--color-graphite);
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      color 0.15s;
+  }
+  .price-tab:hover {
+    border-color: var(--color-copper-ink);
+  }
+  .price-tab[aria-current='true'] {
+    background: var(--color-graphite);
+    border-color: var(--color-graphite);
+    color: #fff;
+  }
+</style>
+
+<script>
+  // Вкладки фільтрують групи; пошук по назві. Без JS вкладки — звичайні якорі.
+  const toolbar = document.querySelector<HTMLElement>('[data-price-toolbar]');
+  if (toolbar) {
+    const tabs = Array.from(toolbar.querySelectorAll<HTMLAnchorElement>('[data-tab]'));
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-group]'));
+    const search = toolbar.querySelector<HTMLInputElement>('[data-price-search]')!;
+    const noResults = document.querySelector<HTMLElement>('[data-no-results]')!;
+    toolbar.querySelector<HTMLElement>('[data-search-wrap]')!.hidden = false;
+    let active = 'all';
+
+    const apply = () => {
+      const q = search.value.trim().toLocaleLowerCase(document.documentElement.lang);
+      let visibleGroups = 0;
+      for (const g of groups) {
+        const inTab = active === 'all' || g.dataset.group === active;
+        let rowsVisible = 0;
+        for (const row of g.querySelectorAll<HTMLElement>('[data-price-row]')) {
+          const match = !q || (row.dataset.name ?? '').includes(q);
+          row.hidden = !match;
+          if (match) rowsVisible++;
+        }
+        g.hidden = !inTab || rowsVisible === 0;
+        if (!g.hidden) visibleGroups++;
+      }
+      noResults.hidden = visibleGroups > 0;
+    };
+
+    const select = (key: string, scroll: boolean) => {
+      active = key;
+      for (const t of tabs) t.setAttribute('aria-current', String(t.dataset.tab === key));
+      apply();
+      if (scroll) document.getElementById('price-all')?.scrollIntoView({ block: 'start' });
+    };
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', (e) => {
+        e.preventDefault();
+        const key = tab.dataset.tab!;
+        history.replaceState(null, '', key === 'all' ? location.pathname : `#${key}`);
+        select(key, true);
+      });
+    }
+    search.addEventListener('input', apply);
+
+    const fromHash = location.hash.slice(1);
+    if (fromHash && tabs.some((t) => t.dataset.tab === fromHash)) select(fromHash, false);
+  }
+</script>

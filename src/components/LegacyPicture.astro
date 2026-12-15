@@ -1,0 +1,44 @@
+---
+/**
+ * Оптимізоване зображення (AVIF/WebP, адаптивні ширини) для фото зі старого сайту.
+ * src — шлях зі старого JSON/HTML або вже імпортоване зображення.
+ */
+import { Picture } from 'astro:assets';
+import { resolveLegacyImage } from '~/lib/legacyImage';
+
+interface Props {
+  src: string | ImageMetadata;
+  alt: string;
+  widths?: number[];
+  sizes: string;
+  class?: string;
+  pictureClass?: string;
+  loading?: 'lazy' | 'eager';
+  priority?: boolean;
+  aspect?: number;
+  fit?: 'cover' | 'contain';
+}
+const { src, alt, sizes, class: cls, pictureClass, priority = false, aspect, fit = 'cover' } = Astro.props;
+const img = typeof src === 'string' ? resolveLegacyImage(src) : src;
+const maxW = img.width;
+const widths = (Astro.props.widths ?? [400, 640, 960, 1280, 1600]).filter((w) => w <= maxW);
+if (!widths.length || widths[widths.length - 1]! < Math.min(maxW, 1600)) widths.push(Math.min(maxW, 1600));
+const height = aspect ? Math.round(widths[widths.length - 1]! / aspect) : undefined;
+---
+
+<Picture
+  src={img}
+  alt={alt}
+  widths={widths}
+  sizes={sizes}
+  formats={['avif', 'webp']}
+  fallbackFormat="webp"
+  width={widths[widths.length - 1]}
+  height={height}
+  fit={aspect ? fit : undefined}
+  loading={priority ? 'eager' : (Astro.props.loading ?? 'lazy')}
+  fetchpriority={priority ? 'high' : 'auto'}
+  decoding={priority ? 'sync' : 'async'}
+  class={cls}
+  pictureAttributes={{ class: pictureClass }}
+/>

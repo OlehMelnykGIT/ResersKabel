@@ -1,0 +1,331 @@
+---
+/**
+ * Форма «Оцінити кабель за фото» / заявка на обладнання.
+ * POST /api/lead.php (multipart). З JS — без перезавантаження (стани: надсилаємо / успіх / помилка),
+ * без JS — звичайний submit (PHP повертає сторінку-підтвердження).
+ */
+import { Icon } from 'astro-icon/components';
+import type { Lang } from '~/i18n/utils';
+import { localizePath, useT } from '~/i18n/utils';
+import { getServices, getSite, telegramHref, viberHref } from '~/lib/data';
+import { LEAD_ENDPOINT } from '~/config';
+
+interface Props {
+  lang: Lang;
+  /** Унікальний суфікс id полів (на сторінці може бути кілька форм) */
+  uid: string;
+  /** Назва машини — приховане поле product */
+  product?: string;
+  /** Попередньо вибрана група (slug послуги) */
+  material?: string;
+  /** Тема: dark — для темних секцій */
+  theme?: 'light' | 'dark';
+  title?: string;
+  subtitle?: string;
+  showMessengers?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+const {
+  lang,
+  uid,
+  product,
+  material,
+  theme = 'light',
+  title,
+  subtitle,
+  showMessengers = true,
+  headingLevel = 'h2',
+} = Astro.props;
+const t = useT(lang);
+const services = await getServices();
+const site = await getSite();
+const id = (n: string) => `lead-${uid}-${n}`;
+const H = headingLevel;
+const isEquipment = Boolean(product);
+const msgs = {
+  sending: t('form.sending'),
+  success: t('form.success'),
+  error: t('form.error'),
+  tooMany: t('form.errTooMany'),
+  tooBig: t('form.errTooBig'),
+  phone: t('form.errPhone'),
+  required: t('form.errRequired'),
+  selected: t('form.selected'),
+};
+---
+
+<form
+  action={LEAD_ENDPOINT}
+  method="post"
+  enctype="multipart/form-data"
+  class:list={['lead-form', theme === 'dark' && 'dark']}
+  data-lead-form
+  data-msgs={JSON.stringify(msgs)}
+  aria-labelledby={title ? id('title') : undefined}
+  novalidate
+>
+  {
+    title && (
+      <H id={id('title')} class:list={['text-2xl lg:text-[1.75rem]', theme === 'dark' ? 'text-white' : 'text-graphite']}>
+        {title}
+      </H>
+    )
+  }
+  {subtitle && <p class:list={['mt-2', theme === 'dark' ? 'text-white/75' : 'text-steel-ink']}>{subtitle}</p>}
+
+  <input type="hidden" name="lang" value={lang} />
+  <input type="hidden" name="page" value="" data-page-url />
+  {product && <input type="hidden" name="product" value={product} />}
+
+  <!-- Honeypot від спаму: людина це поле не бачить і не заповнює -->
+  <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+    <label for={id('website')}>{t('form.honeypot')}</label>
+    <input type="text" id={id('website')} name="website" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="mt-6 grid gap-4 sm:grid-cols-2">
+    <div>
+      <label class="field-label" for={id('name')}>{t('form.name')}</label>
+      <input class="field" id={id('name')} name="name" type="text" autocomplete="name" maxlength="80" />
+    </div>
+    <div>
+      <label class="field-label" for={id('phone')}>{t('form.phone')} <span aria-hidden="true" class="text-copper">*</span></label>
+      <input
+        class="field tabular"
+        id={id('phone')}
+        name="phone"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel"
+        placeholder="+38 (0__) ___ __ __"
+        pattern="\+38 \(0\d{2}\) \d{3} \d{2} \d{2}"
+        maxlength="19"
+        required
+        aria-describedby={id('phone-hint')}
+        data-phone-mask
+      />
+      <p id={id('phone-hint')} class:list={['mt-1 text-sm', theme === 'dark' ? 'text-white/60' : 'text-steel-ink']}>{t('form.phoneHint')}</p>
+    </div>
+
+    {
+      !isEquipment && (
+        <>
+          <div>
+            <label class="field-label" for={id('material')}>{t('form.material')}</label>
+            <select class="field" id={id('material')} name="material">
+              <option value="">{t('form.materialPlaceholder')}</option>
+              {services.map((s) => (
+                <option value={s.i18n[lang].name} selected={s.slug === material}>
+                  {s.i18n[lang].name}
+                </option>
+              ))}
+              <option value={t('form.materialEquipment')}>{t('form.materialEquipment')}</option>
+              <option value={t('form.materialOther')}>{t('form.materialOther')}</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for={id('weight')}>{t('form.weight')}</label>
+            <input class="field" id={id('weight')} name="weight" type="text" maxlength="60" placeholder={t('form.weightPlaceholder')} />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="field-label" for={id('photos')}>{t('form.photos')}</label>
+            <label
+              for={id('photos')}
+              class:list={[
+                'flex cursor-pointer items-center gap-3 rounded-[0.625rem] border-[1.5px] border-dashed px-4 py-4 transition-colors',
+                theme === 'dark' ? 'border-white/25 hover:border-copper' : 'border-graphite/25 bg-white hover:border-copper-ink',
+              ]}
+            >
+              <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-copper/15 text-copper">
+                <Icon name="lucide:image-plus" class="size-5" aria-hidden="true" />
+              </span>
+              <span>
+                <span class="block font-semibold" data-photos-label>{t('cta.estimate')}</span>
+                <span class:list={['block text-sm', theme === 'dark' ? 'text-white/60' : 'text-steel-ink']}>{t('form.photosHint')}</span>
+              </span>
+            </label>
+            <input
+              id={id('photos')}
+              name="photos[]"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+              multiple
+              class="sr-only"
+              data-photos
+            />
+          </div>
+        </>
+      )
+    }
+
+    <div class="sm:col-span-2">
+      <label class="field-label" for={id('comment')}>{t('form.comment')}</label>
+      <textarea class="field min-h-24" id={id('comment')} name="comment" rows="3" maxlength="1000" placeholder={t('form.commentPlaceholder')}></textarea>
+    </div>
+  </div>
+
+  <p class="mt-4 text-sm" data-form-error role="alert" hidden></p>
+
+  <div class="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center">
+    <button type="submit" class="btn btn-primary btn-lg" data-submit>
+      <Icon name="lucide:send" class="size-5" aria-hidden="true" data-icon-idle />
+      <Icon name="lucide:loader-circle" class="size-5 animate-spin motion-reduce:animate-none" aria-hidden="true" data-icon-busy hidden />
+      <span data-submit-text>{t('form.submit')}</span>
+    </button>
+    <p class:list={['text-sm', theme === 'dark' ? 'text-white/60' : 'text-steel-ink']}>
+      {t('form.consent')} <a class="link" href={localizePath('/terms', lang)}>{t('form.consentLink')}</a>.
+    </p>
+  </div>
+
+  <div class="mt-5 hidden items-start gap-3 rounded-xl bg-success/12 p-4 text-success data-[state=success]:flex" data-success role="status" aria-live="polite">
+    <Icon name="lucide:circle-check" class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+    <p class:list={['font-semibold', theme === 'dark' ? 'text-white' : 'text-graphite']} data-success-text></p>
+  </div>
+
+  {
+    showMessengers && (
+      <div class:list={['mt-6 border-t pt-5', theme === 'dark' ? 'border-white/10' : 'border-graphite/10']}>
+        <p class:list={['text-sm', theme === 'dark' ? 'text-white/70' : 'text-steel-ink']}>{t('form.orMessenger')}</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <a href={viberHref(site.socials.viber)} class="btn btn-viber btn-sm">
+            <Icon name="lucide:message-circle" class="size-4" aria-hidden="true" />
+            Viber
+          </a>
+          <a href={telegramHref(site.socials.telegram)} target="_blank" rel="noopener noreferrer" class="btn btn-telegram btn-sm">
+            <Icon name="lucide:send" class="size-4" aria-hidden="true" />
+            Telegram
+          </a>
+        </div>
+      </div>
+    )
+  }
+</form>
+
+<script>
+  const MAX_FILES = 5;
+  const MAX_TOTAL = 10 * 1024 * 1024;
+  const PHONE_RE = /^\+38 \(0\d{2}\) \d{3} \d{2} \d{2}$/;
+
+  /** Маска +38 (0XX) XXX XX XX */
+  function formatPhone(raw: string): string {
+    let d = raw.replace(/\D/g, '');
+    if (d.startsWith('380')) d = d.slice(2);
+    else if (d.startsWith('38')) d = d.slice(2);
+    else if (d.startsWith('80')) d = d.slice(1);
+    if (d && !d.startsWith('0')) d = '0' + d;
+    d = d.slice(0, 10);
+    let out = '+38';
+    if (d.length) out += ' (' + d.slice(0, 3);
+    if (d.length >= 3) out += ')';
+    if (d.length > 3) out += ' ' + d.slice(3, 6);
+    if (d.length > 6) out += ' ' + d.slice(6, 8);
+    if (d.length > 8) out += ' ' + d.slice(8, 10);
+    return out;
+  }
+
+  declare global {
+    interface Window {
+      gtag?: (...args: unknown[]) => void;
+      rkConsent?: { analytics: boolean; maps: boolean };
+    }
+  }
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-lead-form]')) {
+    const msgs = JSON.parse(form.dataset.msgs ?? '{}') as Record<string, string>;
+    const phone = form.querySelector<HTMLInputElement>('[data-phone-mask]')!;
+    const photos = form.querySelector<HTMLInputElement>('[data-photos]');
+    const photosLabel = form.querySelector<HTMLElement>('[data-photos-label]');
+    const photosDefault = photosLabel?.textContent ?? '';
+    const errorBox = form.querySelector<HTMLElement>('[data-form-error]')!;
+    const success = form.querySelector<HTMLElement>('[data-success]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const submitText = form.querySelector<HTMLElement>('[data-submit-text]')!;
+    const idleText = submitText.textContent ?? '';
+    const pageUrl = form.querySelector<HTMLInputElement>('[data-page-url]');
+    if (pageUrl) pageUrl.value = location.pathname;
+
+    phone.addEventListener('focus', () => {
+      if (!phone.value) phone.value = '+38 (0';
+    });
+    phone.addEventListener('input', () => {
+      phone.value = formatPhone(phone.value);
+      phone.removeAttribute('aria-invalid');
+    });
+    phone.addEventListener('blur', () => {
+      if (phone.value === '+38 (0' || phone.value === '+38') phone.value = '';
+    });
+
+    const showError = (msg: string) => {
+      errorBox.textContent = msg;
+      errorBox.hidden = false;
+      errorBox.className = 'mt-4 rounded-lg bg-danger/10 p-3 text-sm font-semibold text-danger';
+    };
+    const clearError = () => {
+      errorBox.hidden = true;
+      errorBox.textContent = '';
+    };
+
+    const checkFiles = (): string | null => {
+      if (!photos?.files) return null;
+      const files = Array.from(photos.files);
+      if (files.length > MAX_FILES) return msgs.tooMany ?? null;
+      if (files.reduce((s, f) => s + f.size, 0) > MAX_TOTAL) return msgs.tooBig ?? null;
+      return null;
+    };
+    photos?.addEventListener('change', () => {
+      clearError();
+      const n = photos.files?.length ?? 0;
+      if (photosLabel) photosLabel.textContent = n ? (msgs.selected ?? '').replace('{n}', String(n)) : photosDefault;
+      const err = checkFiles();
+      if (err) showError(err);
+    });
+
+    const setBusy = (busy: boolean) => {
+      submit.disabled = busy;
+      submit.querySelector('[data-icon-idle]')?.toggleAttribute('hidden', busy);
+      submit.querySelector('[data-icon-busy]')?.toggleAttribute('hidden', !busy);
+      submitText.textContent = busy ? (msgs.sending ?? '') : idleText;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearError();
+      if (!PHONE_RE.test(phone.value)) {
+        phone.setAttribute('aria-invalid', 'true');
+        phone.focus();
+        showError(msgs.phone ?? '');
+        return;
+      }
+      const fileErr = checkFiles();
+      if (fileErr) {
+        showError(fileErr);
+        return;
+      }
+      setBusy(true);
+      const data = new FormData(form);
+      data.set('_js', '1');
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+        const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (!res.ok || !json.ok) throw new Error(json.error || String(res.status));
+        form.querySelectorAll<HTMLElement>('input:not([type=hidden]),select,textarea,[data-submit]').forEach((el) => {
+          (el as HTMLInputElement).disabled = true;
+        });
+        success.dataset.state = 'success';
+        success.querySelector('[data-success-text]')!.textContent = msgs.success ?? '';
+        submit.hidden = true;
+        // GA4: лише за згоди на аналітику
+        if (window.rkConsent?.analytics && typeof window.gtag === 'function') {
+          window.gtag('event', 'generate_lead', {
+            form_location: location.pathname,
+            lead_type: data.get('product') ? 'equipment' : 'photo_estimate',
+          });
+        }
+      } catch {
+        showError(msgs.error ?? '');
+      } finally {
+        setBusy(false);
+      }
+    });
+  }
+</script>

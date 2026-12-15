@@ -1,0 +1,38 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { Lang } from '~/i18n/utils';
+import { useT } from '~/i18n/utils';
+
+export interface Crumb {
+  name: string;
+  href: string;
+}
+interface Props {
+  lang: Lang;
+  items: Crumb[];
+  class?: string;
+}
+const { lang, items, class: cls = '' } = Astro.props;
+const t = useT(lang);
+---
+
+<nav aria-label={t('a11y.breadcrumbs')} class:list={['text-sm', cls]}>
+  <ol class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+    {
+      items.map((c, i) => (
+        <li class="flex items-center gap-1.5">
+          {i > 0 && <Icon name="lucide:chevron-right" class="size-3.5 opacity-60" aria-hidden="true" />}
+          {i < items.length - 1 ? (
+            <a href={c.href} class="underline-offset-4 opacity-80 hover:underline hover:opacity-100">
+              {c.name}
+            </a>
+          ) : (
+            <span aria-current="page" class="font-medium">
+              {c.name}
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

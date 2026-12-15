@@ -1,0 +1,68 @@
+---
+/**
+ * Hero: фото виробництва на всю ширину з темним градієнтом, H1, підзаголовок, CTA.
+ * Зображення — LCP-елемент (eager + fetchpriority=high).
+ */
+import LegacyPicture from './LegacyPicture.astro';
+import Breadcrumbs, { type Crumb } from './Breadcrumbs.astro';
+import CableLines from './CableLines.astro';
+import type { Lang } from '~/i18n/utils';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  lead?: string;
+  eyebrow?: string;
+  image?: string | ImageMetadata;
+  imageAlt?: string;
+  crumbs?: Crumb[];
+  size?: 'xl' | 'md' | 'sm';
+}
+const { lang, title, lead, eyebrow, image, imageAlt = '', crumbs, size = 'md' } = Astro.props;
+const minH = { xl: 'min-h-[560px] lg:min-h-[680px]', md: 'min-h-[420px] lg:min-h-[500px]', sm: 'min-h-[280px] lg:min-h-[340px]' }[size];
+---
+
+<section class:list={['dark relative isolate flex overflow-hidden bg-graphite text-white', minH]}>
+  {
+    image && (
+      <LegacyPicture
+        src={image}
+        alt={imageAlt}
+        sizes="100vw"
+        widths={[480, 768, 1024, 1440, 1920]}
+        priority
+        pictureClass="absolute inset-0 -z-20"
+        class="h-full w-full object-cover object-center"
+      />
+    )
+  }
+  <div
+    class="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(18_20_23/0.55)_0%,rgb(18_20_23/0.82)_55%,#121417_100%)] lg:bg-[linear-gradient(90deg,#121417_0%,rgb(18_20_23/0.92)_38%,rgb(18_20_23/0.45)_75%,rgb(18_20_23/0.25)_100%)]"
+    aria-hidden="true"
+  >
+  </div>
+  <div class="container-site flex flex-col justify-end pt-10 pb-12 lg:justify-center lg:pt-16 lg:pb-20">
+    {crumbs && <Breadcrumbs lang={lang} items={crumbs} class="mb-6 text-white/85 lg:mb-10" />}
+    <div class="max-w-3xl">
+      {eyebrow && <p class="eyebrow mb-4">{eyebrow}</p>}
+      <h1
+        class:list={[
+          'text-white',
+          size === 'xl' ? 'text-[2rem] leading-[1.08] sm:text-5xl lg:text-[3.75rem]' : 'text-[1.875rem] leading-[1.1] sm:text-4xl lg:text-[3rem]',
+        ]}
+      >
+        {title}
+      </h1>
+      {lead && <p class="mt-5 max-w-2xl text-lg text-white/85 lg:mt-6 lg:text-xl">{lead}</p>}
+      {
+        Astro.slots.has('default') && (
+          <div class="mt-8 flex flex-wrap gap-3">
+            <slot />
+          </div>
+        )
+      }
+    </div>
+    <slot name="after" />
+  </div>
+  <CableLines class="absolute inset-x-0 bottom-0" />
+</section>

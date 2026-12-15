@@ -1,0 +1,70 @@
+---
+/**
+ * Карта Google: iframe вантажиться ЛИШЕ після згоди на сторонні cookies (категорія «maps»).
+ * До того — заглушка з адресою, кнопкою згоди та посиланням на Google Maps.
+ */
+import { Icon } from 'astro-icon/components';
+import type { Lang } from '~/i18n/utils';
+import { useT } from '~/i18n/utils';
+
+interface Props {
+  lang: Lang;
+  address: string;
+}
+const { lang, address } = Astro.props;
+const t = useT(lang);
+const q = encodeURIComponent(address);
+const embed = `https://www.google.com/maps?q=${q}&hl=${lang}&z=15&output=embed`;
+const open = `https://www.google.com/maps/search/?api=1&query=${q}`;
+---
+
+<div class="dark relative aspect-[4/3] overflow-hidden rounded-2xl bg-anthracite text-white sm:aspect-[16/10]" data-map data-src={embed} data-title={t('contacts.map')}>
+  <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgb(200_116_58/0.25),transparent_55%)]" aria-hidden="true"></div>
+  <svg class="absolute inset-0 h-full w-full opacity-25" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="map-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+        <path d="M48 0H0V48" fill="none" stroke="#8A949E" stroke-width="0.6"></path>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#map-grid)"></rect>
+    <path d="M-20 260 C140 220 220 120 420 140 S700 60 900 90" stroke="#C8743A" stroke-width="2" fill="none"></path>
+  </svg>
+  <div class="relative flex h-full flex-col items-center justify-center gap-4 p-6 text-center" data-map-placeholder>
+    <span class="flex size-14 items-center justify-center rounded-full bg-copper text-graphite">
+      <Icon name="lucide:map-pin" class="size-7" aria-hidden="true" />
+    </span>
+    <p class="max-w-sm font-semibold">{address}</p>
+    <p class="max-w-sm text-sm text-white/70">{t('contacts.mapConsent')}</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <button type="button" class="btn btn-primary btn-sm" data-map-consent>{t('contacts.mapShow')}</button>
+      <a href={open} target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+        {t('contacts.mapOpen')}
+        <Icon name="lucide:arrow-up-right" class="size-4" aria-hidden="true" />
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-map]')) {
+    const load = () => {
+      if (box.querySelector('iframe')) return;
+      const f = document.createElement('iframe');
+      f.src = box.dataset.src!;
+      f.title = box.dataset.title ?? 'Map';
+      f.loading = 'lazy';
+      f.referrerPolicy = 'no-referrer-when-downgrade';
+      f.className = 'absolute inset-0 h-full w-full border-0';
+      box.appendChild(f);
+      box.querySelector<HTMLElement>('[data-map-placeholder]')!.hidden = true;
+    };
+    if (window.rkConsent?.maps) load();
+    document.addEventListener('rk:consent', (e) => {
+      if ((e as CustomEvent<{ maps: boolean }>).detail?.maps) load();
+    });
+    box.querySelector('[data-map-consent]')?.addEventListener('click', () => {
+      document.dispatchEvent(new CustomEvent('rk:consent-request', { detail: { maps: true } }));
+      load();
+    });
+  }
+</script>

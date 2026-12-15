@@ -1,0 +1,129 @@
+---
+import { Icon } from 'astro-icon/components';
+import Logo from './Logo.astro';
+import CableLines from './CableLines.astro';
+import type { Lang } from '~/i18n/utils';
+import { localizePath, useT } from '~/i18n/utils';
+import { getNav } from '~/lib/nav';
+import { getSite, telHref, telegramHref, viberHref, whatsappHref } from '~/lib/data';
+import { getEntry } from 'astro:content';
+import { SCHEDULE_DAYS } from '~/config';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const site = await getSite();
+const nav = await getNav(lang);
+const services = nav.find((n) => n.children.length)?.children ?? [];
+const links = nav.filter((n) => !n.children.length);
+const tagline = (await getEntry('serviceCategories', 'all'))?.data.i18n[lang].h1;
+const year = new Date().getFullYear();
+const socials = [
+  { href: site.socials.instagram, label: 'Instagram', icon: 'lucide:instagram' },
+  { href: site.socials.facebook, label: 'Facebook', icon: 'lucide:facebook' },
+  { href: site.socials.youtube, label: 'YouTube', icon: 'lucide:youtube' },
+  { href: site.socials.tiktok, label: 'TikTok', icon: 'lucide:music-2' },
+];
+---
+
+<footer class="dark relative overflow-hidden bg-graphite pb-24 text-white/80 md:pb-0">
+  <CableLines class="absolute inset-x-0 top-0 opacity-60" />
+  <div class="container-site grid gap-10 pt-16 pb-12 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.2fr_1.3fr] lg:gap-12 lg:pt-20">
+    <div>
+      <Logo lang={lang} />
+      {tagline && <p class="mt-5 max-w-xs text-white/70">{tagline}</p>}
+      <ul class="mt-6 flex gap-2" aria-label={t('contacts.socials')}>
+        {
+          socials.map((s) => (
+            <li>
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex size-11 items-center justify-center rounded-full border border-white/12 text-white/80 transition-colors hover:border-copper hover:text-copper-light"
+              >
+                <Icon name={s.icon} class="size-5" aria-hidden="true" />
+                <span class="sr-only">{s.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <nav aria-label={t('footer.nav')}>
+      <p class="font-display text-sm font-semibold tracking-wider text-white uppercase">{t('footer.nav')}</p>
+      <ul class="mt-4 grid gap-2.5">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} class="transition-colors hover:text-copper-light">
+                {l.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <nav aria-label={t('footer.services')}>
+      <p class="font-display text-sm font-semibold tracking-wider text-white uppercase">{t('footer.services')}</p>
+      <ul class="mt-4 grid gap-2.5">
+        {
+          services.map((l) => (
+            <li>
+              <a href={l.href} class="transition-colors hover:text-copper-light">
+                {l.name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div>
+      <p class="font-display text-sm font-semibold tracking-wider text-white uppercase">{t('footer.contacts')}</p>
+      <address class="mt-4 grid gap-3 not-italic">
+        {
+          site.phones.map((p) => (
+            <a href={telHref(p)} class="flex items-center gap-3 font-semibold text-white tabular hover:text-copper-light">
+              <Icon name="lucide:phone" class="size-4 shrink-0 text-copper" aria-hidden="true" />
+              {p}
+            </a>
+          ))
+        }
+        <a href={`mailto:${site.emails[0]}`} class="flex items-center gap-3 hover:text-copper-light">
+          <Icon name="lucide:mail" class="size-4 shrink-0 text-copper" aria-hidden="true" />
+          {site.emails[0]}
+        </a>
+        <p class="flex gap-3">
+          <Icon name="lucide:map-pin" class="mt-1 size-4 shrink-0 text-copper" aria-hidden="true" />
+          {site.address[lang].address_1}
+        </p>
+        <p class="flex gap-3">
+          <Icon name="lucide:clock" class="mt-1 size-4 shrink-0 text-copper" aria-hidden="true" />
+          <span class="tabular">
+            {t(`schedule.days.${SCHEDULE_DAYS}`)}, {site.opening_hours.time_from}–{site.opening_hours.time_to}
+          </span>
+        </p>
+      </address>
+      <div class="mt-5 flex flex-wrap gap-2">
+        <a href={viberHref(site.socials.viber)} class="btn btn-viber btn-sm">Viber</a>
+        <a href={telegramHref(site.socials.telegram)} target="_blank" rel="noopener noreferrer" class="btn btn-telegram btn-sm">Telegram</a>
+        <a href={whatsappHref(site.socials.whatsapp)} target="_blank" rel="noopener noreferrer" class="btn btn-sm bg-[#1f7a4d] text-white hover:bg-[#186640]">WhatsApp</a>
+      </div>
+    </div>
+  </div>
+  <div class="border-t border-white/8">
+    <div class="container-site flex flex-col gap-3 py-6 text-sm text-white/60 md:flex-row md:items-center md:justify-between">
+      <p>© {year} {site.name}. {t('footer.rights')}</p>
+      <ul class="flex flex-wrap gap-x-5 gap-y-2">
+        <li><a href={localizePath('/terms', lang)} class="hover:text-white">{t('footer.terms')}</a></li>
+        <li><a href={localizePath('/cookies-terms', lang)} class="hover:text-white">{t('footer.cookies')}</a></li>
+        <li><button type="button" class="cursor-pointer hover:text-white" data-cookie-settings>{t('footer.cookieSettings')}</button></li>
+      </ul>
+    </div>
+  </div>
+</footer>

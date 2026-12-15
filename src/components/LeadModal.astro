@@ -1,0 +1,60 @@
+---
+/**
+ * Модальне вікно з формою «Оцінити за фото». Відкривається будь-яким елементом з [data-open-lead]
+ * (це звичайні посилання на /contacts#lead-form — без JS працюють як перехід).
+ */
+import { Icon } from 'astro-icon/components';
+import LeadForm from './LeadForm.astro';
+import type { Lang } from '~/i18n/utils';
+import { useT } from '~/i18n/utils';
+
+interface Props {
+  lang: Lang;
+  product?: string;
+  material?: string;
+}
+const { lang, product, material } = Astro.props;
+const t = useT(lang);
+---
+
+<dialog
+  id="lead-dialog"
+  class="m-auto w-[min(100%-1.5rem,40rem)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl bg-paper p-0 text-ink shadow-2xl backdrop:bg-graphite/70 backdrop:backdrop-blur-sm"
+  aria-labelledby="lead-modal-title"
+>
+  <div class="relative p-6 sm:p-8">
+    <button
+      type="button"
+      class="absolute top-3 right-3 flex size-11 items-center justify-center rounded-full text-graphite hover:bg-graphite/8"
+      data-close-lead
+    >
+      <Icon name="lucide:x" class="size-6" aria-hidden="true" />
+      <span class="sr-only">{t('a11y.close')}</span>
+    </button>
+    <p id="lead-modal-title" class="font-display pr-10 text-2xl font-semibold text-graphite">
+      {product ? t('form.productTitle') : t('form.title')}
+    </p>
+    <p class="mt-2 text-steel-ink">{product ? t('product.consultText') : t('form.subtitle')}</p>
+    <LeadForm lang={lang} uid="modal" product={product} material={material} showMessengers={!product} />
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('lead-dialog') as HTMLDialogElement | null;
+  if (dialog && typeof dialog.showModal === 'function') {
+    let opener: HTMLElement | null = null;
+    document.addEventListener('click', (e) => {
+      const trigger = (e.target as HTMLElement).closest<HTMLElement>('[data-open-lead]');
+      if (!trigger) return;
+      e.preventDefault();
+      opener = trigger;
+      dialog.showModal();
+      dialog.querySelector<HTMLInputElement>('input[name=name]')?.focus();
+    });
+    dialog.querySelector('[data-close-lead]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => opener?.focus());
+  }
+</script>

@@ -1,0 +1,38 @@
+---
+import { Icon } from 'astro-icon/components';
+import Base from '~/layouts/Base.astro';
+import CableLines from '~/components/CableLines.astro';
+import type { Lang } from '~/i18n/utils';
+import { localizePath, useT } from '~/i18n/utils';
+import { descriptionFor, getPage } from '~/lib/data';
+import { extractSections } from '~/lib/extract';
+import { plainText } from '~/lib/sanitize';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const page = await getPage('404');
+const text = page.i18n[lang];
+const message = extractSections(page.body_html[lang], { lang }).flatMap((s) => s.paragraphs)[0];
+const description = await descriptionFor('page:404', lang, text.description);
+---
+
+<Base lang={lang} title={text.title} description={description} path="/404" noindex alternates={null}>
+  <section class="dark relative isolate flex min-h-[70vh] items-center overflow-hidden bg-graphite text-white">
+    <div class="container-site py-20">
+      <p class="font-display text-[7rem] leading-none font-bold text-copper tabular sm:text-[10rem]" aria-hidden="true">404</p>
+      <h1 class="mt-4 text-3xl sm:text-4xl">{text.h1.replace(/^404\s*/, '')}</h1>
+      {message && <p class="mt-4 max-w-xl text-lg text-white/75">{plainText(message)}</p>}
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={localizePath('/', lang)} class="btn btn-primary">
+          <Icon name="lucide:arrow-right" class="size-5 rotate-180" aria-hidden="true" />
+          {t('notFound.home')}
+        </a>
+        <a href={localizePath('/price', lang)} class="btn btn-outline">{t('notFound.price')}</a>
+      </div>
+    </div>
+    <CableLines class="absolute inset-x-0 bottom-0" />
+  </section>
+</Base>

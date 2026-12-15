@@ -1,0 +1,12 @@
+---
+import ProductView from '~/views/ProductView.astro';
+import { getProducts } from '~/lib/data';
+
+// Лише опубліковані машини; is_published: false — сторінки не генеруються (301 на каталог у .htaccess)
+export async function getStaticPaths() {
+  return (await getProducts()).map((p) => ({ params: { slug: p.slug } }));
+}
+const { slug } = Astro.params;
+---
+
+<ProductView lang="uk" slug={slug} />

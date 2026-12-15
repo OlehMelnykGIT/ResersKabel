@@ -1,0 +1,54 @@
+---
+/**
+ * <head>-мета: title, description, canonical, hreflang (uk/ru/x-default), OG, Twitter, robots, JSON-LD.
+ */
+import type { Lang } from '~/i18n/utils';
+import { OG_LOCALE } from '~/i18n/utils';
+import { absUrl, type Alternates } from '~/lib/seo';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  canonical: string;
+  alternates?: Alternates | null;
+  noindex?: boolean;
+  ogImage: string;
+  ogImageAlt: string;
+  ogType?: 'website' | 'product' | 'article';
+  jsonLd?: Record<string, unknown>[];
+}
+const { lang, title, description, canonical, alternates, noindex, ogImage, ogImageAlt, ogType = 'website', jsonLd = [] } =
+  Astro.props;
+const otherLocale = OG_LOCALE[lang === 'uk' ? 'ru' : 'uk'];
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={absUrl(canonical)} />
+{noindex && <meta name="robots" content="noindex, follow" />}
+{
+  alternates && !noindex && (
+    <>
+      <link rel="alternate" hreflang="uk" href={absUrl(alternates.uk)} />
+      <link rel="alternate" hreflang="ru" href={absUrl(alternates.ru)} />
+      <link rel="alternate" hreflang="x-default" href={absUrl(alternates.uk)} />
+    </>
+  )
+}
+
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content="Ресурс Кабель" />
+<meta property="og:locale" content={OG_LOCALE[lang]} />
+{alternates && <meta property="og:locale:alternate" content={otherLocale} />}
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={absUrl(canonical)} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:alt" content={ogImageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+{jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}

@@ -1,0 +1,64 @@
+---
+import { Icon } from 'astro-icon/components';
+import LegacyPicture from './LegacyPicture.astro';
+
+interface Props {
+  href: string;
+  title: string;
+  text?: string;
+  image?: string | ImageMetadata;
+  imageAlt?: string;
+  icon?: string;
+  more: string;
+  variant?: 'light' | 'dark';
+}
+const { href, title, text, image, imageAlt = '', icon = 'lucide:cable', more, variant = 'light' } = Astro.props;
+---
+
+<article
+  class:list={[
+    'group relative flex h-full flex-col overflow-hidden transition-[transform,box-shadow] duration-300 hover:-translate-y-1 motion-reduce:hover:translate-y-0',
+    variant === 'light' ? 'card hover:shadow-[var(--shadow-lift)]' : 'card-dark text-white',
+  ]}
+>
+  {
+    image && (
+      <div class="relative aspect-[3/2] overflow-hidden bg-anthracite">
+        <LegacyPicture
+          src={image}
+          alt={imageAlt}
+          sizes="(min-width: 1240px) 380px, (min-width: 768px) 45vw, 92vw"
+          widths={[360, 560, 760]}
+          aspect={3 / 2}
+          class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
+        />
+      </div>
+    )
+  }
+  <div class="flex flex-1 flex-col p-6">
+    <span
+      class:list={[
+        'flex size-11 items-center justify-center rounded-xl',
+        image ? '-mt-12 relative ring-4' : '',
+        variant === 'light' ? 'bg-graphite text-copper ring-white' : 'bg-copper text-graphite ring-anthracite',
+      ]}
+    >
+      <Icon name={icon} class="size-5" aria-hidden="true" />
+    </span>
+    <h3 class:list={['mt-4 text-xl', variant === 'light' ? 'text-graphite' : 'text-white']}>
+      <a href={href} class="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{title}</a>
+    </h3>
+    {text && <p class:list={['mt-2', variant === 'light' ? 'text-steel-ink' : 'text-white/70']}>{text}</p>}
+    <span
+      class:list={[
+        'mt-auto inline-flex items-center gap-2 pt-5 font-semibold',
+        variant === 'light' ? 'text-copper-ink' : 'text-copper-light',
+      ]}
+      aria-hidden="true"
+    >
+      {more}
+      <Icon name="lucide:arrow-right" class="size-4 transition-transform group-hover:translate-x-1" />
+    </span>
+  </div>
+  <span class="pointer-events-none absolute inset-0 rounded-[inherit] ring-copper group-has-[a:focus-visible]:ring-3" aria-hidden="true"></span>
+</article>

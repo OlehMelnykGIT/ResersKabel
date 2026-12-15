@@ -1,0 +1,145 @@
+---
+/**
+ * Базовий layout: <html lang>, шрифти, SEO, landmarks, хедер/футер, мобільна CTA-панель,
+ * cookie-банер, модальне вікно заявки.
+ */
+import '~/styles/global.css';
+import { getImage } from 'astro:assets';
+import Seo from '~/components/Seo.astro';
+import Header from '~/components/Header.astro';
+import Footer from '~/components/Footer.astro';
+import MobileCTA from '~/components/MobileCTA.astro';
+import CookieBanner from '~/components/CookieBanner.astro';
+import LeadModal from '~/components/LeadModal.astro';
+import type { Lang } from '~/i18n/utils';
+import { HTML_LANG, localizePath, useT } from '~/i18n/utils';
+import { getSite } from '~/lib/data';
+import { alternatesFor, clampDescription, type Alternates } from '~/lib/seo';
+import { localBusiness } from '~/lib/schema';
+import { resolveLegacyImage } from '~/lib/legacyImage';
+import ogDefault from '~/assets/og-default.png';
+
+import unbounded600 from '@fontsource/unbounded/files/unbounded-cyrillic-600-normal.woff2?url';
+import unbounded700 from '@fontsource/unbounded/files/unbounded-cyrillic-700-normal.woff2?url';
+import unbounded600l from '@fontsource/unbounded/files/unbounded-latin-600-normal.woff2?url';
+import unbounded700l from '@fontsource/unbounded/files/unbounded-latin-700-normal.woff2?url';
+import onest400 from '@fontsource/onest/files/onest-cyrillic-400-normal.woff2?url';
+import onest500 from '@fontsource/onest/files/onest-cyrillic-500-normal.woff2?url';
+import onest600 from '@fontsource/onest/files/onest-cyrillic-600-normal.woff2?url';
+import onest400l from '@fontsource/onest/files/onest-latin-400-normal.woff2?url';
+import onest500l from '@fontsource/onest/files/onest-latin-500-normal.woff2?url';
+import onest600l from '@fontsource/onest/files/onest-latin-600-normal.woff2?url';
+
+export interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Шлях без мовного префікса: '/', '/price', '/service/x' */
+  path: string;
+  /** null — сторінка без перекладу (dev) */
+  alternates?: Alternates | null;
+  noindex?: boolean;
+  ogImage?: ImageMetadata;
+  ogImageAlt?: string;
+  ogType?: 'website' | 'product' | 'article';
+  jsonLd?: Record<string, unknown>[];
+  /** Вибрана послуга/товар у формі за замовчуванням */
+  leadProduct?: string;
+  leadMaterial?: string;
+}
+
+const {
+  lang,
+  title,
+  description,
+  path,
+  noindex = false,
+  ogType,
+  jsonLd = [],
+  leadProduct,
+  leadMaterial,
+} = Astro.props;
+const alternates = Astro.props.alternates === undefined ? alternatesFor(path) : Astro.props.alternates;
+const t = useT(lang);
+const site = await getSite();
+
+const canonical = localizePath(path, lang);
+const og = await getImage({ src: Astro.props.ogImage ?? ogDefault, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const ogUrl = new URL(og.src, Astro.site).href;
+const logo = await getImage({ src: resolveLegacyImage('images/logo/resourse-kabel-512.webp'), width: 512, format: 'png' });
+const logoUrl = new URL(logo.src, Astro.site).href;
+
+const schema = [localBusiness(site, lang, logoUrl, ogUrl), ...jsonLd];
+
+const latin =
+  'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+const cyr = 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116';
+const faces: [string, number, string, string][] = [
+  ['Unbounded', 600, unbounded600, cyr],
+  ['Unbounded', 700, unbounded700, cyr],
+  ['Unbounded', 600, unbounded600l, latin],
+  ['Unbounded', 700, unbounded700l, latin],
+  ['Onest', 400, onest400, cyr],
+  ['Onest', 500, onest500, cyr],
+  ['Onest', 600, onest600, cyr],
+  ['Onest', 400, onest400l, latin],
+  ['Onest', 500, onest500l, latin],
+  ['Onest', 600, onest600l, latin],
+];
+const fontCss = faces
+  .map(
+    ([f, w, u, r]) =>
+      `@font-face{font-family:'${f}';font-style:normal;font-display:swap;font-weight:${w};src:url(${u}) format('woff2');unicode-range:${r}}`,
+  )
+  .join('');
+
+// Consent Mode v2: за замовчуванням усе denied; gtag.js вантажиться лише після згоди (CookieBanner).
+const consentDefault = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});document.documentElement.classList.add('js');`;
+---
+
+<!doctype html>
+<html lang={HTML_LANG[lang]} class="bg-graphite">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#121417" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="preload" href={unbounded700} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={onest400} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fontCss} />
+    <script is:inline set:html={consentDefault} />
+    <Seo
+      lang={lang}
+      title={title}
+      description={clampDescription(description)}
+      canonical={canonical}
+      alternates={alternates}
+      noindex={noindex}
+      ogImage={ogUrl}
+      ogImageAlt={Astro.props.ogImageAlt ?? site.name}
+      ogType={ogType}
+      jsonLd={schema}
+    />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="google-analytics-id" content={site.google_tag_id} />
+  </head>
+  <body class="flex min-h-dvh flex-col bg-paper">
+    <a
+      href="#main"
+      class="sr-only-focusable fixed top-3 left-3 z-[100] rounded-lg bg-copper px-4 py-3 font-semibold text-graphite"
+      >{t('a11y.skip')}</a
+    >
+    <Header lang={lang} alternates={alternates} currentPath={path} />
+    <main id="main" tabindex="-1" class="flex-1 outline-none">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <MobileCTA lang={lang} />
+    <LeadModal lang={lang} product={leadProduct} material={leadMaterial} />
+    <CookieBanner lang={lang} gaId={site.google_tag_id} />
+  </body>
+</html>

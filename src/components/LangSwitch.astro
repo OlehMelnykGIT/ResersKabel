@@ -1,0 +1,40 @@
+---
+import type { Lang } from '~/i18n/utils';
+import { LANGS, useT } from '~/i18n/utils';
+import type { Alternates } from '~/lib/seo';
+
+interface Props {
+  lang: Lang;
+  alternates: Alternates | null;
+  class?: string;
+}
+const { lang, alternates, class: cls = '' } = Astro.props;
+const t = useT(lang);
+---
+
+{
+  alternates && (
+    <nav aria-label={t('a11y.langSwitch')} class:list={['flex items-center rounded-full border border-white/15 p-0.5 text-sm', cls]}>
+      {LANGS.map((l) => {
+        const tl = useT(l);
+        return l === lang ? (
+          <span aria-current="true" class="rounded-full bg-white/12 px-3 py-1.5 font-semibold text-white">
+            <span aria-hidden="true">{tl('lang.code')}</span>
+            <span class="sr-only">{tl('lang.name')}</span>
+          </span>
+        ) : (
+          <a
+            href={alternates[l]}
+            hreflang={l}
+            lang={l}
+            class="rounded-full px-3 py-1.5 font-semibold text-steel transition-colors hover:text-white"
+            data-lang-link
+          >
+            <span aria-hidden="true">{tl('lang.code')}</span>
+            <span class="sr-only">{tl('lang.switchTo')}</span>
+          </a>
+        );
+      })}
+    </nav>
+  )
+}

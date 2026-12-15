@@ -1,0 +1,212 @@
+---
+/**
+ * Рендер секції, витягнутої зі старого body_html (див. lib/extract.ts), у новому дизайні.
+ */
+import { Icon } from 'astro-icon/components';
+import SectionHead from './SectionHead.astro';
+import Steps from './Steps.astro';
+import LegacyPicture from './LegacyPicture.astro';
+import { type ExSection, sentenceCase, splitChip } from '~/lib/extract';
+import { tryLegacyImage } from '~/lib/legacyImage';
+import { iconFor } from '~/lib/icons';
+import type { Lang } from '~/i18n/utils';
+import { useT } from '~/i18n/utils';
+
+interface Props {
+  lang: Lang;
+  section: ExSection;
+  dark?: boolean;
+  /** Фон світлої секції */
+  tone?: 'paper' | 'white';
+  id?: string;
+  /** Не показувати мітку/заголовок (коли їх виводить батько) */
+  hideHead?: boolean;
+}
+const { lang, section: s, dark = false, tone = 'paper', id, hideHead = false } = Astro.props;
+const t = useT(lang);
+
+const title = s.title ? sentenceCase(s.title) : undefined;
+const eyebrow = s.label && s.label !== s.title ? s.label : undefined;
+// Якщо є лише мітка без заголовка — мітка стає заголовком H2
+const heading = title ?? (s.label ? sentenceCase(s.label) : undefined);
+const eyebrowShown = title ? eyebrow : undefined;
+
+const isSteps = s.items.length > 1 && s.items.filter((i) => i.num).length >= s.items.length - 1;
+const itemsWithImg = s.items.filter((i) => i.img && tryLegacyImage(i.img.src));
+const isImageCards = !isSteps && itemsWithImg.length >= 2;
+const images = s.images.filter((i) => tryLegacyImage(i.src));
+const headingId = id ? `${id}-title` : undefined;
+const cols = (n: number) => (n % 3 === 0 || n > 4 ? 'lg:grid-cols-3' : n === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-2');
+---
+
+<section
+  id={id}
+  aria-labelledby={heading && !hideHead ? headingId : undefined}
+  class:list={['section', dark ? 'dark bg-graphite text-white' : tone === 'white' ? 'on-light bg-white' : 'on-light bg-paper']}
+>
+  <div class="container-site">
+    {!hideHead && <SectionHead eyebrow={eyebrowShown} title={heading} id={headingId} dark={dark} />}
+
+    {
+      s.paragraphs.length > 0 && (
+        <div class:list={['mt-5 max-w-3xl space-y-4 text-lg', dark ? 'text-white/80' : 'text-steel-ink', '[&_strong]:font-semibold', dark ? '[&_strong]:text-white' : '[&_strong]:text-graphite']}>
+          {s.paragraphs.map((p) => (
+            <p set:html={p} />
+          ))}
+        </div>
+      )
+    }
+
+    {
+      isSteps && (
+        <div class="mt-10">
+          <Steps steps={s.items.map((i) => ({ title: i.title, text: i.text.join(' '), img: i.img }))} dark={dark} />
+        </div>
+      )
+    }
+
+    {
+      isImageCards && (
+        <ul class:list={['mt-10 grid gap-5 sm:grid-cols-2', cols(s.items.length)]}>
+          {s.items.map((it) => {
+            const img = it.img ? tryLegacyImage(it.img.src) : undefined;
+            return (
+              <li class:list={['reveal overflow-hidden', dark ? 'card-dark' : 'card']}>
+                {img && (
+                  <div class="aspect-[3/2] overflow-hidden">
+                    <LegacyPicture
+                      src={img}
+                      alt={it.img!.alt || it.title}
+                      sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw"
+                      widths={[360, 560, 760]}
+                      aspect={3 / 2}
+                      class="h-full w-full object-cover"
+                    />
+                  </div>
+                )}
+                <div class="p-6">
+                  <h3 class:list={['text-lg', dark ? 'text-white' : 'text-graphite']}>{sentenceCase(it.title)}</h3>
+                  {it.text.map((p) => (
+                    <p class:list={['mt-2', dark ? 'text-white/70' : 'text-steel-ink']} set:html={p} />
+                  ))}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )
+    }
+
+    {
+      !isSteps && !isImageCards && s.items.length > 0 && (
+        <ul class:list={['mt-10 grid gap-5 sm:grid-cols-2', cols(s.items.length)]}>
+          {s.items.map((it) => (
+            <li class:list={['reveal flex flex-col p-6', dark ? 'card-dark' : 'card']}>
+              <span class:list={['flex size-11 items-center justify-center rounded-xl', dark ? 'bg-copper text-graphite' : 'bg-graphite text-copper']}>
+                <Icon name={iconFor(it.title)} class="size-5" aria-hidden="true" />
+              </span>
+              <h3 class:list={['mt-4 text-lg', dark ? 'text-white' : 'text-graphite']}>{sentenceCase(it.title)}</h3>
+              {it.text.map((p) => (
+                <p class:list={['mt-2', dark ? 'text-white/70' : 'text-steel-ink']} set:html={p} />
+              ))}
+              {it.list.length > 0 && (
+                <ul class="mt-3 grid gap-2">
+                  {it.list.map((li) => (
+                    <li class:list={['flex gap-2.5', dark ? 'text-white/80' : 'text-ink']}>
+                      <Icon name="lucide:check" class:list={['mt-1 size-4 shrink-0', dark ? 'text-copper' : 'text-copper-ink']} aria-hidden="true" />
+                      <span>{li}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    {
+      s.lists.length > 0 && (
+        <div class:list={['mt-8 grid gap-x-10 gap-y-3', s.lists.length > 1 && 'md:grid-cols-2', s.lists.length > 2 && 'lg:grid-cols-3']}>
+          {s.lists.map((list) => (
+            <ul class="grid content-start gap-3">
+              {list.map((li) => (
+                <li class:list={['flex gap-3', dark ? 'text-white/85' : 'text-ink']}>
+                  <Icon name="lucide:circle-check" class:list={['mt-0.5 size-5 shrink-0', dark ? 'text-copper' : 'text-copper-ink']} aria-hidden="true" />
+                  <span>{li}</span>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      s.chips.length > 0 && (
+        <ul class="mt-8 flex flex-wrap gap-2.5">
+          {s.chips.map((c) => {
+            const { value, label } = splitChip(c);
+            return (
+              <li class:list={['rounded-full border px-4 py-2', dark ? 'border-white/15 text-white/85' : 'border-graphite/15 bg-white text-ink']}>
+                {value && <strong class:list={['mr-1.5 font-semibold tabular', dark ? 'text-copper-light' : 'text-copper-ink']}>{value}</strong>}
+                {label}
+              </li>
+            );
+          })}
+        </ul>
+      )
+    }
+
+    {
+      s.specs.length > 0 && (
+        <div class="mt-8 max-w-2xl overflow-hidden rounded-xl border border-graphite/10 bg-white">
+          <table class="w-full text-left">
+            <caption class="sr-only">{t('product.specs')}</caption>
+            <tbody class="divide-y divide-graphite/8">
+              {s.specs.map(([k, v]) => (
+                <tr>
+                  <th scope="row" class="px-5 py-3 font-medium text-steel-ink">{k}</th>
+                  <td class="px-5 py-3 text-right font-semibold text-graphite tabular">{v}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+    }
+
+    {
+      images.length > 0 && (
+        <div class:list={['mt-10 grid gap-4', images.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2']}>
+          {images.map((im) => (
+            <div class="reveal aspect-[4/3] overflow-hidden rounded-2xl">
+              <LegacyPicture
+                src={im.src}
+                alt={im.alt || heading || ''}
+                sizes="(min-width: 1024px) 400px, (min-width: 640px) 32vw, 92vw"
+                widths={[400, 640, 800]}
+                aspect={4 / 3}
+                class="h-full w-full object-cover"
+              />
+            </div>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      s.videos.length > 0 && (
+        <div class="mt-8 flex flex-wrap gap-3">
+          {s.videos.map((v) => (
+            <a href={v} target="_blank" rel="noopener noreferrer" class:list={['btn btn-outline', !dark && 'on-light']}>
+              <Icon name="lucide:play" class="size-5" aria-hidden="true" />
+              {t('product.video')} ({/tiktok/.test(v) ? 'TikTok' : 'YouTube'})
+            </a>
+          ))}
+        </div>
+      )
+    }
+    <slot />
+  </div>
+</section>

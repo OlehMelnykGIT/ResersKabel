@@ -1,0 +1,69 @@
+---
+import Base from '~/layouts/Base.astro';
+import Hero from '~/components/Hero.astro';
+import Stats from '~/components/Stats.astro';
+import ContentSection from '~/components/ContentSection.astro';
+import CtaBlock from '~/components/CtaBlock.astro';
+import type { Lang } from '~/i18n/utils';
+import { localizePath, useT } from '~/i18n/utils';
+import { descriptionFor, getPage } from '~/lib/data';
+import { extractSections, isCtaSection } from '~/lib/extract';
+import { breadcrumbList } from '~/lib/schema';
+import { withBrand } from '~/lib/seo';
+import { plainText } from '~/lib/sanitize';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const page = await getPage('about');
+const text = page.i18n[lang];
+const sections = extractSections(page.body_html[lang], { lang });
+const intro = sections.find((s) => s.classes.includes('about-hero')) ?? sections[0]!;
+const cta = sections.find(isCtaSection);
+const body = sections.filter((s) => s !== intro && s !== cta);
+const crumbs = [
+  { name: t('nav.home'), href: localizePath('/', lang) },
+  { name: text.h1, href: localizePath('/about', lang) },
+];
+const description = await descriptionFor('page:about', lang, text.description);
+let tone = 0;
+---
+
+<Base lang={lang} title={withBrand(text.title)} description={description} path="/about" jsonLd={[breadcrumbList(crumbs.map((c) => ({ name: c.name, path: c.href })))]}>
+  <Hero
+    lang={lang}
+    title={text.h1}
+    eyebrow={intro.label}
+    lead={[intro.title, ...intro.paragraphs.map(plainText)].filter(Boolean).join('. ').replace(/\.\./g, '.')}
+    image={intro.images[0]?.src ?? 'images/pages/main-11.webp'}
+    imageAlt={intro.images[0]?.alt || text.h1}
+    crumbs={crumbs}
+  />
+
+  {
+    intro.chips.length > 0 && (
+      <section class="dark bg-anthracite py-12 text-white lg:py-16">
+        <div class="container-site">
+          <Stats items={intro.chips} />
+        </div>
+      </section>
+    )
+  }
+
+  {
+    body.map((s) => {
+      tone++;
+      return <ContentSection lang={lang} section={s} tone={tone % 2 ? 'paper' : 'white'} />;
+    })
+  }
+
+  <CtaBlock
+    lang={lang}
+    uid="about"
+    eyebrow={cta?.label}
+    title={cta?.title ?? t('form.title')}
+    text={cta?.paragraphs[0] ? plainText(cta.paragraphs[0]) : undefined}
+  />
+</Base>

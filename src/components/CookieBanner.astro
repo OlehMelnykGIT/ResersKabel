@@ -1,0 +1,143 @@
+---
+/**
+ * Cookie-банер: «Прийняти все / Лише необхідні / Налаштувати».
+ * Consent Mode v2 (default denied — у Base.astro). GA4 (gtag.js) і Google Maps вантажаться лише після згоди.
+ */
+import type { Lang } from '~/i18n/utils';
+import { localizePath, useT } from '~/i18n/utils';
+
+interface Props {
+  lang: Lang;
+  gaId: string;
+}
+const { lang, gaId } = Astro.props;
+const t = useT(lang);
+---
+
+<section
+  id="cookie-banner"
+  class="dark fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[70] mx-auto max-w-2xl rounded-2xl border border-white/10 bg-anthracite p-5 text-white shadow-2xl md:bottom-4 md:left-4 md:mx-0 md:p-6"
+  aria-labelledby="cookie-title"
+  data-ga-id={gaId}
+  hidden
+>
+  <h2 id="cookie-title" class="text-lg">{t('cookie.title')}</h2>
+  <p class="mt-2 text-sm text-white/75">
+    {t('cookie.text')}
+    <a class="link" href={localizePath('/cookies-terms', lang)}>{t('cookie.policy')}</a>
+  </p>
+  <fieldset class="mt-4 grid gap-3 border-t border-white/10 pt-4" data-cookie-prefs hidden>
+    <legend class="sr-only">{t('cookie.customize')}</legend>
+    <label class="flex items-start gap-3">
+      <input type="checkbox" checked disabled class="mt-1 size-5 accent-copper" />
+      <span><span class="font-semibold">{t('cookie.catNecessary')}</span><span class="block text-sm text-white/65">{t('cookie.catNecessaryText')}</span></span>
+    </label>
+    <label class="flex cursor-pointer items-start gap-3">
+      <input type="checkbox" name="analytics" class="mt-1 size-5 accent-copper" />
+      <span><span class="font-semibold">{t('cookie.catAnalytics')}</span><span class="block text-sm text-white/65">{t('cookie.catAnalyticsText')}</span></span>
+    </label>
+    <label class="flex cursor-pointer items-start gap-3">
+      <input type="checkbox" name="maps" class="mt-1 size-5 accent-copper" />
+      <span><span class="font-semibold">{t('cookie.catMaps')}</span><span class="block text-sm text-white/65">{t('cookie.catMapsText')}</span></span>
+    </label>
+  </fieldset>
+  <div class="mt-4 flex flex-wrap gap-2">
+    <button type="button" class="btn btn-primary btn-sm" data-consent="all">{t('cookie.acceptAll')}</button>
+    <button type="button" class="btn btn-outline btn-sm" data-consent="necessary">{t('cookie.necessary')}</button>
+    <button type="button" class="btn btn-ghost btn-sm underline underline-offset-4" data-consent="customize" aria-expanded="false">{t('cookie.customize')}</button>
+    <button type="button" class="btn btn-primary btn-sm" data-consent="save" hidden>{t('cookie.save')}</button>
+  </div>
+</section>
+
+<script>
+  type Consent = { v: 1; analytics: boolean; maps: boolean; ts: number };
+  const KEY = 'rk-consent';
+  const banner = document.getElementById('cookie-banner') as HTMLElement;
+  const prefs = banner.querySelector<HTMLFieldSetElement>('[data-cookie-prefs]')!;
+  const saveBtn = banner.querySelector<HTMLButtonElement>('[data-consent=save]')!;
+  const customizeBtn = banner.querySelector<HTMLButtonElement>('[data-consent=customize]')!;
+  const analyticsBox = prefs.querySelector<HTMLInputElement>('input[name=analytics]')!;
+  const mapsBox = prefs.querySelector<HTMLInputElement>('input[name=maps]')!;
+  const gaId = banner.dataset.gaId!;
+  let gaLoaded = false;
+
+  const read = (): Consent | null => {
+    try {
+      const c = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Consent | null;
+      return c && c.v === 1 ? c : null;
+    } catch {
+      return null;
+    }
+  };
+
+  function loadGa() {
+    if (gaLoaded) return;
+    gaLoaded = true;
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
+    document.head.appendChild(s);
+    window.gtag?.('js', new Date());
+    window.gtag?.('config', gaId, { anonymize_ip: true });
+  }
+
+  function apply(c: Consent) {
+    window.rkConsent = { analytics: c.analytics, maps: c.maps };
+    window.gtag?.('consent', 'update', { analytics_storage: c.analytics ? 'granted' : 'denied' });
+    if (c.analytics) loadGa();
+    document.dispatchEvent(new CustomEvent('rk:consent', { detail: window.rkConsent }));
+  }
+
+  function save(analytics: boolean, maps: boolean) {
+    const c: Consent = { v: 1, analytics, maps, ts: Date.now() };
+    try {
+      localStorage.setItem(KEY, JSON.stringify(c));
+    } catch {
+      /* приватний режим — згода діє до закриття вкладки */
+    }
+    apply(c);
+    banner.hidden = true;
+  }
+
+  function show(expanded = false) {
+    const c = read();
+    analyticsBox.checked = c?.analytics ?? false;
+    mapsBox.checked = c?.maps ?? false;
+    prefs.hidden = !expanded;
+    saveBtn.hidden = !expanded;
+    customizeBtn.hidden = expanded;
+    customizeBtn.setAttribute('aria-expanded', String(expanded));
+    banner.hidden = false;
+  }
+
+  banner.addEventListener('click', (e) => {
+    const action = (e.target as HTMLElement).closest<HTMLElement>('[data-consent]')?.dataset.consent;
+    if (action === 'all') save(true, true);
+    else if (action === 'necessary') save(false, false);
+    else if (action === 'customize') {
+      show(true);
+      analyticsBox.focus();
+    } else if (action === 'save') save(analyticsBox.checked, mapsBox.checked);
+  });
+
+  // Відкрити налаштування з футера або сторінки контактів (кнопка «Показати карту»)
+  document.addEventListener('click', (e) => {
+    const el = (e.target as HTMLElement).closest('[data-cookie-settings]');
+    if (el) {
+      show(true);
+      analyticsBox.focus();
+    }
+  });
+  document.addEventListener('rk:consent-request', (e) => {
+    const detail = (e as CustomEvent<{ maps?: boolean }>).detail;
+    const c = read();
+    if (detail?.maps) save(c?.analytics ?? false, true);
+  });
+
+  const existing = read();
+  if (existing) apply(existing);
+  else {
+    window.rkConsent = { analytics: false, maps: false };
+    show(false);
+  }
+</script>

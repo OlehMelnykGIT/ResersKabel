@@ -1,0 +1,33 @@
+---
+/** Великі цифри-факти. Значення — з контенту старого сайту. */
+import { splitChip } from '~/lib/extract';
+
+interface Props {
+  items: string[];
+  dark?: boolean;
+}
+const { items, dark = true } = Astro.props;
+const stats = items.map(splitChip).filter((s) => s.value);
+---
+
+<dl class="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+  {
+    stats.map((s) => (
+      <div class:list={['reveal border-l-2 pl-5', 'border-copper']}>
+        <dt class:list={['order-2 mt-2 text-[0.9375rem]', dark ? 'text-white/70' : 'text-steel-ink']}>{s.label}</dt>
+        {s.value && (
+          <dd class:list={['font-display -order-1 text-4xl font-bold tracking-tight tabular lg:text-5xl', dark ? 'text-white' : 'text-graphite']}>
+            {s.value}
+          </dd>
+        )}
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  dl > div {
+    display: flex;
+    flex-direction: column;
+  }
+</style>

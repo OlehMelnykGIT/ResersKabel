@@ -1,0 +1,39 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { Lang } from '~/i18n/utils';
+import { useT } from '~/i18n/utils';
+import { getSite, telHref, telegramHref, viberHref } from '~/lib/data';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const site = await getSite();
+---
+
+<nav
+  aria-label={t('a11y.mobileCta')}
+  class="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-graphite/95 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden"
+>
+  <ul class="grid grid-cols-3 gap-2">
+    <li>
+      <a href={telHref(site.phones[0]!)} class="btn btn-primary btn-sm w-full px-2">
+        <Icon name="lucide:phone" class="size-4" aria-hidden="true" />
+        {t('cta.call')}
+      </a>
+    </li>
+    <li>
+      <a href={viberHref(site.socials.viber)} class="btn btn-viber btn-sm w-full px-2">
+        <Icon name="lucide:message-circle" class="size-4" aria-hidden="true" />
+        Viber
+      </a>
+    </li>
+    <li>
+      <a href={telegramHref(site.socials.telegram)} target="_blank" rel="noopener noreferrer" class="btn btn-telegram btn-sm w-full px-2">
+        <Icon name="lucide:send" class="size-4" aria-hidden="true" />
+        Telegram
+      </a>
+    </li>
+  </ul>
+</nav>
