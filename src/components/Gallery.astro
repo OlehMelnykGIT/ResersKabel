@@ -20,7 +20,12 @@ const t = useT(lang);
 const list = await Promise.all(
   images.map(async (src) => {
     const meta = resolveLegacyImage(src);
-    const full = await getImage({ src: meta, width: Math.min(meta.width, 1600), format: 'webp', quality: 82 });
+    const full = await getImage({
+      src: meta,
+      width: Math.min(meta.width, 1600),
+      format: 'webp',
+      quality: 82,
+    });
     return { meta, full: full.src, w: full.attributes.width as number, h: full.attributes.height as number };
   }),
 );
@@ -42,28 +47,37 @@ const first = list[0]!;
       priority
       class="h-full w-full object-contain p-4 sm:p-6"
     />
-    <span class="absolute right-3 bottom-3 flex size-10 items-center justify-center rounded-full bg-graphite/80 text-white opacity-80 transition-opacity group-hover:opacity-100" aria-hidden="true">
+    <span
+      class="absolute right-3 bottom-3 flex size-10 items-center justify-center rounded-full bg-graphite/80 text-white opacity-80 transition-opacity group-hover:opacity-100"
+      aria-hidden="true"
+    >
       <Icon name="lucide:zoom-in" class="size-5" />
     </span>
   </a>
-  {
-    list.length > 1 && (
-      <ul class="grid grid-cols-4 gap-2 sm:grid-cols-6" aria-label={t('product.gallery')}>
-        {list.map((img, i) => (
-          <li>
-            <a
-              href={img.full}
-              class="block aspect-square overflow-hidden rounded-lg border-2 border-transparent bg-white transition-colors hover:border-copper"
-              data-gallery-item={i}
-              aria-label={t('a11y.openPhoto', { n: i + 1, total: list.length })}
-            >
-              <LegacyPicture src={img.meta} alt="" sizes="96px" widths={[96, 192]} aspect={1} fit="contain" class="h-full w-full object-contain p-1" />
-            </a>
-          </li>
-        ))}
-      </ul>
-    )
-  }
+  {list.length > 1 && (
+    <ul class="grid grid-cols-4 gap-2 sm:grid-cols-6" aria-label={t('product.gallery')}>
+      {list.map((img, i) => (
+        <li>
+          <a
+            href={img.full}
+            class="block aspect-square overflow-hidden rounded-lg border-2 border-transparent bg-white transition-colors hover:border-copper"
+            data-gallery-item={i}
+            aria-label={t('a11y.openPhoto', { n: i + 1, total: list.length })}
+          >
+            <LegacyPicture
+              src={img.meta}
+              alt=""
+              sizes="96px"
+              widths={[96, 192]}
+              aspect={1}
+              fit="contain"
+              class="h-full w-full object-contain p-1"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
 
   <dialog
     class="m-auto h-[100dvh] max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-graphite/95"
@@ -74,27 +88,43 @@ const first = list[0]!;
     <div class="flex h-full flex-col">
       <div class="flex items-center justify-between p-3 text-white">
         <p class="pl-2 text-sm tabular" data-lightbox-counter aria-live="polite"></p>
-        <button type="button" class="flex size-12 items-center justify-center rounded-full hover:bg-white/10" data-lightbox-close>
+        <button
+          type="button"
+          class="flex size-12 items-center justify-center rounded-full hover:bg-white/10"
+          data-lightbox-close
+        >
           <Icon name="lucide:x" class="size-6" aria-hidden="true" />
           <span class="sr-only">{t('a11y.close')}</span>
         </button>
       </div>
       <div class="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-6 sm:px-16">
-        <img src="" alt={alt} class="max-h-full max-w-full rounded-lg bg-white object-contain" data-lightbox-img decoding="async" />
-        {
-          list.length > 1 && (
-            <>
-              <button type="button" class="absolute left-2 flex size-12 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:left-4" data-lightbox-prev>
-                <Icon name="lucide:chevron-left" class="size-6" aria-hidden="true" />
-                <span class="sr-only">{t('a11y.prev')}</span>
-              </button>
-              <button type="button" class="absolute right-2 flex size-12 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:right-4" data-lightbox-next>
-                <Icon name="lucide:chevron-right" class="size-6" aria-hidden="true" />
-                <span class="sr-only">{t('a11y.next')}</span>
-              </button>
-            </>
-          )
-        }
+        <img
+          src=""
+          alt={alt}
+          class="max-h-full max-w-full rounded-lg bg-white object-contain"
+          data-lightbox-img
+          decoding="async"
+        />
+        {list.length > 1 && (
+          <>
+            <button
+              type="button"
+              class="absolute left-2 flex size-12 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:left-4"
+              data-lightbox-prev
+            >
+              <Icon name="lucide:chevron-left" class="size-6" aria-hidden="true" />
+              <span class="sr-only">{t('a11y.prev')}</span>
+            </button>
+            <button
+              type="button"
+              class="absolute right-2 flex size-12 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 sm:right-4"
+              data-lightbox-next
+            >
+              <Icon name="lucide:chevron-right" class="size-6" aria-hidden="true" />
+              <span class="sr-only">{t('a11y.next')}</span>
+            </button>
+          </>
+        )}
       </div>
     </div>
   </dialog>

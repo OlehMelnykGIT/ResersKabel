@@ -67,8 +67,14 @@ const goods = pick('наші товари', (s) => Boolean(s.label) && s.chips.l
 const equipment = pick('обладнання', (s) => s.placeholders.includes('{bottom-service-feed}'));
 const stats = pick('цифри', (s) => s.chips.filter((c) => /^\d+\+/.test(c)).length >= 3);
 const about = pick('про компанію', (s) => s.items.length === 3 && s.images.length > 0);
-const buying = pick('купівля кабелю', (s) => s.paragraphs.length >= 3 && s.items.some((i) => i.list.length >= 3));
-const mission = pick('місія', (s) => s.items.length === 2 && s.items.some((i) => i.list.length >= 3) && !s.paragraphs.length);
+const buying = pick(
+  'купівля кабелю',
+  (s) => s.paragraphs.length >= 3 && s.items.some((i) => i.list.length >= 3),
+);
+const mission = pick(
+  'місія',
+  (s) => s.items.length === 2 && s.items.some((i) => i.list.length >= 3) && !s.paragraphs.length,
+);
 const cta = pick('CTA', isCtaSection);
 
 const howTo = buying.items.find((i) => i.list.length >= 3)!;
@@ -96,7 +102,14 @@ const stepsFromList = howTo.list.map((line) => ({ title: line }));
     imageAlt={heroText.image_alt}
     size="xl"
   >
-    <a href={heroText.btn_link ? localizePath(heroText.btn_link.replace(/^\/ru/, ''), lang) : localizePath('/price', lang)} class="btn btn-primary btn-lg">
+    <a
+      href={
+        heroText.btn_link
+          ? localizePath(heroText.btn_link.replace(/^\/ru/, ''), lang)
+          : localizePath('/price', lang)
+      }
+      class="btn btn-primary btn-lg"
+    >
       {heroText.btn_name || t('cta.getPrice')}
       <Icon name="lucide:arrow-right" class="size-5" aria-hidden="true" />
     </a>
@@ -111,28 +124,32 @@ const stepsFromList = howTo.list.map((line) => ({ title: line }));
   <section class="on-light section bg-paper" aria-labelledby="accept-title">
     <div class="container-site">
       <div class="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
-        <SectionHead eyebrow={accept.label} title={sentenceCase(accept.title ?? t('home.servicesTitle'))} id="accept-title" />
+        <SectionHead
+          eyebrow={accept.label}
+          title={sentenceCase(accept.title ?? t('home.servicesTitle'))}
+          id="accept-title"
+        />
         <div class="text-steel-ink lg:pb-1">
           <p class="text-lg font-semibold text-graphite">{intro.items[0]!.title}</p>
-          {intro.items[0]!.text.map((p) => <p class="mt-2" set:html={p} />)}
+          {intro.items[0]!.text.map((p) => (
+            <p class="mt-2" set:html={p} />
+          ))}
         </div>
       </div>
       <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {
-          services.map((s) => (
-            <li class="reveal">
-              <ServiceCard
-                href={servicePath(s.slug, lang)}
-                title={s.i18n[lang].name}
-                text={shortText(s.i18n[lang].short_description)}
-                image={s.image}
-                imageAlt={s.i18n[lang].image_alt || s.i18n.uk.image_alt || s.i18n[lang].name}
-                icon={SERVICE_ICONS[s.slug]}
-                more={t('cta.more')}
-              />
-            </li>
-          ))
-        }
+        {services.map((s) => (
+          <li class="reveal">
+            <ServiceCard
+              href={servicePath(s.slug, lang)}
+              title={s.i18n[lang].name}
+              text={shortText(s.i18n[lang].short_description)}
+              image={s.image}
+              imageAlt={s.i18n[lang].image_alt || s.i18n.uk.image_alt || s.i18n[lang].name}
+              icon={SERVICE_ICONS[s.slug]}
+              more={t('cta.more')}
+            />
+          </li>
+        ))}
         <li class="reveal">
           <ServiceCard
             href={catalogPath(lang)}
@@ -151,18 +168,27 @@ const stepsFromList = howTo.list.map((line) => ({ title: line }));
   <section class="dark section bg-graphite text-white" aria-labelledby="mini-price-title">
     <div class="container-site grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
       <div>
-        <SectionHead eyebrow={t('home.miniPriceLabel')} title={t('home.miniPriceTitle')} id="mini-price-title" dark />
+        <SectionHead
+          eyebrow={t('home.miniPriceLabel')}
+          title={t('home.miniPriceTitle')}
+          id="mini-price-title"
+          dark
+        />
         <p class="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 font-semibold">
           <Icon name="lucide:calendar" class="size-4 text-copper" aria-hidden="true" />
           <span class="tabular">{t('common.pricesUpdated', { date: formatDate(site.pricesUpdatedAt) })}</span>
         </p>
-        <p class="mt-5 max-w-md text-white/70">{t('price.unitNote')} {t('price.negotiableNote')}</p>
+        <p class="mt-5 max-w-md text-white/70">
+          {t('price.unitNote')} {t('price.negotiableNote')}
+        </p>
         <div class="mt-8 flex flex-wrap gap-3">
           <a href={localizePath('/price', lang)} class="btn btn-primary">
             {t('cta.allPrice')}
             <Icon name="lucide:arrow-right" class="size-5" aria-hidden="true" />
           </a>
-          <a href={`${localizePath('/contacts', lang)}#lead-form`} class="btn btn-outline" data-open-lead>{t('cta.estimate')}</a>
+          <a href={`${localizePath('/contacts', lang)}#lead-form`} class="btn btn-outline" data-open-lead>
+            {t('cta.estimate')}
+          </a>
         </div>
       </div>
       <div class="card-dark overflow-hidden">
@@ -170,26 +196,31 @@ const stepsFromList = howTo.list.map((line) => ({ title: line }));
           <caption class="sr-only">{t('home.miniPriceTitle')}</caption>
           <thead class="bg-white/5 text-sm text-steel">
             <tr>
-              <th scope="col" class="px-5 py-3 font-semibold sm:px-6">{t('price.colName')}</th>
-              <th scope="col" class="px-5 py-3 text-right font-semibold sm:px-6">{t('price.colPrice')}</th>
+              <th scope="col" class="px-5 py-3 font-semibold sm:px-6">
+                {t('price.colName')}
+              </th>
+              <th scope="col" class="px-5 py-3 text-right font-semibold sm:px-6">
+                {t('price.colPrice')}
+              </th>
             </tr>
           </thead>
           <tbody class="divide-y divide-white/8">
-            {
-              popular.map(({ service, row, price }) => (
-                <tr class="transition-colors hover:bg-white/4">
-                  <th scope="row" class="px-5 py-4 font-medium sm:px-6">
-                    <a href={servicePath(service.slug, lang)} class="hover:text-copper-light hover:underline underline-offset-4">
-                      {row.i18n[lang].name}
-                    </a>
-                  </th>
-                  <td class="px-5 py-4 text-right whitespace-nowrap sm:px-6">
-                    <span class="font-display font-semibold text-copper-light tabular">{price.value}</span>{' '}
-                    <span class="text-sm text-steel">{price.unit}</span>
-                  </td>
-                </tr>
-              ))
-            }
+            {popular.map(({ service, row, price }) => (
+              <tr class="transition-colors hover:bg-white/4">
+                <th scope="row" class="px-5 py-4 font-medium sm:px-6">
+                  <a
+                    href={servicePath(service.slug, lang)}
+                    class="hover:text-copper-light hover:underline underline-offset-4"
+                  >
+                    {row.i18n[lang].name}
+                  </a>
+                </th>
+                <td class="px-5 py-4 text-right whitespace-nowrap sm:px-6">
+                  <span class="font-display font-semibold text-copper-light tabular">{price.value}</span>{' '}
+                  <span class="text-sm text-steel">{price.unit}</span>
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
@@ -200,7 +231,9 @@ const stepsFromList = howTo.list.map((line) => ({ title: line }));
   <section class="on-light section bg-paper" aria-labelledby="how-title">
     <div class="container-site">
       <SectionHead eyebrow={intro.items[1]?.title ?? t('home.howLabel')} title={howTo.title} id="how-title" />
-      {intro.items[1]?.text[0] && <p class="mt-4 max-w-3xl text-lg text-steel-ink" set:html={intro.items[1].text[0]} />}
+      {intro.items[1]?.text[0] && (
+        <p class="mt-4 max-w-3xl text-lg text-steel-ink" set:html={intro.items[1].text[0]} />
+      )}
       <div class="mt-10">
         <Steps steps={stepsFromList} />
       </div>
@@ -213,25 +246,28 @@ const stepsFromList = howTo.list.map((line) => ({ title: line }));
       <p class="eyebrow eyebrow-dark">{goods.label}</p>
       <h3 class="mt-3 text-2xl text-white">{goods.title}</h3>
       <ul class="mt-6 flex flex-wrap gap-2.5">
-        {goods.chips.map((c) => <li class="rounded-full border border-white/15 px-4 py-2 text-white/85">{c}</li>)}
+        {goods.chips.map((c) => (
+          <li class="rounded-full border border-white/15 px-4 py-2 text-white/85">{c}</li>
+        ))}
       </ul>
     </div>
   </ContentSection>
 
   <!-- 6. Цифри-факти -->
-  <section class="dark relative isolate overflow-hidden bg-anthracite py-16 text-white lg:py-20" aria-label={t('home.factsLabel')}>
-    {
-      stats.images[0] && (
-        <LegacyPicture
-          src={stats.images[0].src}
-          alt=""
-          sizes="100vw"
-          widths={[640, 1024, 1440]}
-          pictureClass="absolute inset-0 -z-20"
-          class="h-full w-full object-cover opacity-25"
-        />
-      )
-    }
+  <section
+    class="dark relative isolate overflow-hidden bg-anthracite py-16 text-white lg:py-20"
+    aria-label={t('home.factsLabel')}
+  >
+    {stats.images[0] && (
+      <LegacyPicture
+        src={stats.images[0].src}
+        alt=""
+        sizes="100vw"
+        widths={[640, 1024, 1440]}
+        pictureClass="absolute inset-0 -z-20"
+        class="h-full w-full object-cover opacity-25"
+      />
+    )}
     <div class="container-site">
       <Stats items={stats.chips} />
     </div>
@@ -241,19 +277,23 @@ const stepsFromList = howTo.list.map((line) => ({ title: line }));
   <section class="on-light section bg-white" aria-labelledby="equipment-title">
     <div class="container-site">
       <div class="grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:items-end">
-        <SectionHead eyebrow={equipment.label} title={sentenceCase(equipment.title ?? category.i18n[lang].h1)} id="equipment-title" />
+        <SectionHead
+          eyebrow={equipment.label}
+          title={sentenceCase(equipment.title ?? category.i18n[lang].h1)}
+          id="equipment-title"
+        />
         <div class="space-y-3 text-steel-ink [&_a]:link [&_strong]:text-graphite">
-          {equipment.paragraphs.slice(0, 1).map((p) => <p set:html={p} />)}
+          {equipment.paragraphs.slice(0, 1).map((p) => (
+            <p set:html={p} />
+          ))}
         </div>
       </div>
       <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {
-          homeProducts.map((p) => (
-            <li class="reveal">
-              <ProductCard lang={lang} product={p} />
-            </li>
-          ))
-        }
+        {homeProducts.map((p) => (
+          <li class="reveal">
+            <ProductCard lang={lang} product={p} />
+          </li>
+        ))}
       </ul>
       <div class="mt-10 flex flex-wrap items-center gap-4">
         <a href={catalogPath(lang)} class="btn btn-dark">
@@ -269,16 +309,16 @@ const stepsFromList = howTo.list.map((line) => ({ title: line }));
     <div class="container-site grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
       <div>
         <SectionHead eyebrow={about.label} title={sentenceCase(about.title ?? '')} id="about-title" />
-        {about.paragraphs.map((p) => <p class="mt-5 text-lg text-steel-ink" set:html={p} />)}
+        {about.paragraphs.map((p) => (
+          <p class="mt-5 text-lg text-steel-ink" set:html={p} />
+        ))}
         <ul class="mt-8 grid gap-4 sm:grid-cols-3">
-          {
-            about.items.map((it) => (
-              <li class="border-l-2 border-copper pl-4">
-                <p class="font-semibold text-graphite">{sentenceCase(it.title)}</p>
-                <p class="mt-1 text-sm text-steel-ink">{it.text[0]}</p>
-              </li>
-            ))
-          }
+          {about.items.map((it) => (
+            <li class="border-l-2 border-copper pl-4">
+              <p class="font-semibold text-graphite">{sentenceCase(it.title)}</p>
+              <p class="mt-1 text-sm text-steel-ink">{it.text[0]}</p>
+            </li>
+          ))}
         </ul>
         <a href={localizePath('/about', lang)} class="btn btn-dark mt-8">
           {t('cta.aboutMore')}
@@ -297,24 +337,28 @@ const stepsFromList = howTo.list.map((line) => ({ title: line }));
           />
         </div>
         <div class="dark relative -mt-16 ml-6 rounded-2xl bg-graphite p-6 text-white shadow-2xl sm:-mt-24 sm:ml-12 lg:-ml-10">
-          {
-            mission.items.map((it) => (
-              <div class="mt-4 first:mt-0">
-                <p class="font-display text-lg font-semibold text-copper-light">{it.title}</p>
-                {it.text.map((p) => <p class="mt-2 text-white/80" set:html={p} />)}
-                {it.list.length > 0 && (
-                  <ul class="mt-2 grid gap-1.5 sm:grid-cols-2">
-                    {it.list.map((li) => (
-                      <li class="flex gap-2 text-sm text-white/80">
-                        <Icon name="lucide:check" class="mt-0.5 size-4 shrink-0 text-copper" aria-hidden="true" />
-                        {li}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ))
-          }
+          {mission.items.map((it) => (
+            <div class="mt-4 first:mt-0">
+              <p class="font-display text-lg font-semibold text-copper-light">{it.title}</p>
+              {it.text.map((p) => (
+                <p class="mt-2 text-white/80" set:html={p} />
+              ))}
+              {it.list.length > 0 && (
+                <ul class="mt-2 grid gap-1.5 sm:grid-cols-2">
+                  {it.list.map((li) => (
+                    <li class="flex gap-2 text-sm text-white/80">
+                      <Icon
+                        name="lucide:check"
+                        class="mt-0.5 size-4 shrink-0 text-copper"
+                        aria-hidden="true"
+                      />
+                      {li}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -323,20 +367,24 @@ const stepsFromList = howTo.list.map((line) => ({ title: line }));
         {why.label && <p class="eyebrow">{why.label}</p>}
         <h3 class="mt-3 text-2xl text-graphite">{why.title}</h3>
         <div class="mt-6 grid gap-x-10 gap-y-3 md:grid-cols-2">
-          {
-            why.lists.map((list) => (
-              <ul class="grid content-start gap-3">
-                {list.map((li) => (
-                  <li class="flex gap-3">
-                    <Icon name="lucide:circle-check" class="mt-0.5 size-5 shrink-0 text-copper-ink" aria-hidden="true" />
-                    {li}
-                  </li>
-                ))}
-              </ul>
-            ))
-          }
+          {why.lists.map((list) => (
+            <ul class="grid content-start gap-3">
+              {list.map((li) => (
+                <li class="flex gap-3">
+                  <Icon
+                    name="lucide:circle-check"
+                    class="mt-0.5 size-5 shrink-0 text-copper-ink"
+                    aria-hidden="true"
+                  />
+                  {li}
+                </li>
+              ))}
+            </ul>
+          ))}
         </div>
-        {why.paragraphs.map((p) => <p class="mt-6 text-steel-ink" set:html={p} />)}
+        {why.paragraphs.map((p) => (
+          <p class="mt-6 text-steel-ink" set:html={p} />
+        ))}
       </div>
     </div>
   </section>
@@ -344,8 +392,12 @@ const stepsFromList = howTo.list.map((line) => ({ title: line }));
   <!-- SEO-текст: купівля кабелю по Україні -->
   <ContentSection lang={lang} section={buyingRest} tone="white">
     <div class="mt-8 flex flex-wrap gap-3">
-      <a href={localizePath('/price', lang)} class="btn btn-dark">{t('cta.getPrice')}</a>
-      <a href={localizePath('/contacts', lang)} class="btn btn-outline on-light">{t('nav.contacts')}</a>
+      <a href={localizePath('/price', lang)} class="btn btn-dark">
+        {t('cta.getPrice')}
+      </a>
+      <a href={localizePath('/contacts', lang)} class="btn btn-outline on-light">
+        {t('nav.contacts')}
+      </a>
     </div>
   </ContentSection>
 

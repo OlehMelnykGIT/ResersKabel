@@ -7,18 +7,48 @@ interface Props {
 const { class: cls = '', variant = 'top' } = Astro.props;
 ---
 
-{
-  variant === 'top' ? (
-    <svg class:list={['cable-divider pointer-events-none', cls]} viewBox="0 0 1200 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <path d="M0 2 H1200" stroke="currentColor" stroke-width="1" opacity=".9" vector-effect="non-scaling-stroke" />
-      <path d="M0 6 H460 C520 6 540 10 600 10 H1200" stroke="#E9B48A" stroke-width="1" fill="none" opacity=".55" vector-effect="non-scaling-stroke" />
-      <path d="M0 11 H780 C830 11 850 7 900 7 H1200" stroke="#8A949E" stroke-width="1" fill="none" opacity=".45" vector-effect="non-scaling-stroke" />
-    </svg>
-  ) : (
-    <svg class:list={['pointer-events-none block h-auto w-full', cls]} viewBox="0 0 600 120" fill="none" aria-hidden="true" focusable="false">
-      <path d="M0 30 C150 30 180 90 330 90 S520 40 600 40" stroke="#C8743A" stroke-width="1.5" />
-      <path d="M0 44 C150 44 180 104 330 104 S520 54 600 54" stroke="#E9B48A" stroke-width="1" opacity=".7" />
-      <path d="M0 58 C150 58 180 118 330 118 S520 68 600 68" stroke="#8A949E" stroke-width="1" opacity=".5" />
-    </svg>
-  )
-}
+{variant === 'top' ? (
+  <svg
+    class:list={['cable-divider pointer-events-none', cls]}
+    viewBox="0 0 1200 14"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path
+      d="M0 2 H1200"
+      stroke="currentColor"
+      stroke-width="1"
+      opacity=".9"
+      vector-effect="non-scaling-stroke"
+    />
+    <path
+      d="M0 6 H460 C520 6 540 10 600 10 H1200"
+      stroke="#E9B48A"
+      stroke-width="1"
+      fill="none"
+      opacity=".55"
+      vector-effect="non-scaling-stroke"
+    />
+    <path
+      d="M0 11 H780 C830 11 850 7 900 7 H1200"
+      stroke="#8A949E"
+      stroke-width="1"
+      fill="none"
+      opacity=".45"
+      vector-effect="non-scaling-stroke"
+    />
+  </svg>
+) : (
+  <svg
+    class:list={['pointer-events-none block h-auto w-full', cls]}
+    viewBox="0 0 600 120"
+    fill="none"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M0 30 C150 30 180 90 330 90 S520 40 600 40" stroke="#C8743A" stroke-width="1.5" />
+    <path d="M0 44 C150 44 180 104 330 104 S520 54 600 54" stroke="#E9B48A" stroke-width="1" opacity=".7" />
+    <path d="M0 58 C150 58 180 118 330 118 S520 68 600 68" stroke="#8A949E" stroke-width="1" opacity=".5" />
+  </svg>
+)}

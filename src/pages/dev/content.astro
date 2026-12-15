@@ -1,0 +1,381 @@
+---
+/**
+ * /dev/content — огляд усіх контент-колекцій (для вичитки текстів і цін).
+ * Службова: noindex, без hreflang, виключена з sitemap і закрита в robots.txt.
+ */
+import { getCollection } from 'astro:content';
+import Base from '~/layouts/Base.astro';
+import Hero from '~/components/Hero.astro';
+import { priceText, formatDate } from '~/lib/price';
+import { descriptionFor, productPath, servicePath } from '~/lib/data';
+import { useT } from '~/i18n/utils';
+
+const t = useT('uk');
+const [site] = await getCollection('site');
+const menu = (await getCollection('menu')).sort((a, b) => a.data.sort - b.data.sort);
+const pages = await getCollection('pages');
+const heroes = await getCollection('heroes');
+const services = (await getCollection('services')).sort((a, b) => a.data.sort - b.data.sort);
+const serviceCategories = await getCollection('serviceCategories');
+const products = (await getCollection('products')).sort((a, b) => a.data.sort - b.data.sort);
+const productCategories = await getCollection('productCategories');
+const faqs = (await getCollection('faqs')).sort((a, b) => a.data.sort - b.data.sort);
+const seo = await getCollection('seoDescriptions');
+
+const counts = [
+  ['site', 1],
+  ['menu', menu.length],
+  ['pages', pages.length],
+  ['heroes', heroes.length],
+  ['services', services.length],
+  ['serviceCategories', serviceCategories.length],
+  ['products', products.length],
+  ['productCategories', productCategories.length],
+  ['faqs', faqs.length],
+  ['seoDescriptions', seo.length],
+] as const;
+
+/** Опис зі старого сайту або згенерований (seo_descriptions.json) */
+const desc = (key: string, own: string, lang: 'uk' | 'ru') => {
+  try {
+    return descriptionFor(key, lang, own);
+  } catch {
+    return '— (немає)';
+  }
+};
+const isGenerated = (own: string) => own.trim() === '';
+---
+
+<Base
+  lang="uk"
+  title="Контент — Ресурс Кабель"
+  description={t('dev.noindex')}
+  path="/dev/content"
+  alternates={null}
+  noindex
+>
+  <Hero
+    lang="uk"
+    size="sm"
+    eyebrow={t('dev.noindex')}
+    title="Контент-колекції"
+    lead="Усе, що лежить у content/*.json, у тому вигляді, як бачить це сайт. Позначка «згенеровано» — description, написаний замість порожнього; перевірте його."
+    crumbs={[
+      { name: t('nav.home'), href: '/' },
+      { name: 'Контент', href: '/dev/content' },
+    ]}
+  />
+
+  <div class="container-site prose-site max-w-none space-y-14 py-12 [&_table]:text-sm [&_td]:align-top">
+    <nav aria-label="Колекції">
+      <ul class="flex flex-wrap gap-2 p-0">
+        {counts.map(([name, n]) => (
+          <li class="list-none">
+            <a class="btn btn-outline on-light btn-sm" href={`#${name}`}>
+              {name} <span class="tabular text-steel-ink">({n})</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <section id="site">
+      <h2>site</h2>
+      <pre class="overflow-x-auto rounded-lg bg-graphite p-4 text-xs text-paper">{JSON.stringify(site?.data, null, 2)}</pre>
+      <p>
+        Ціни оновлено: <strong>{formatDate(site?.data.pricesUpdatedAt ?? '')}</strong>
+      </p>
+    </section>
+
+    <section id="menu">
+      <h2>menu</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>id</th>
+            <th>parent</th>
+            <th>UK</th>
+            <th>RU</th>
+          </tr>
+        </thead>
+        <tbody>
+          {menu.map((m) => (
+            <tr>
+              <td>{m.data.id}</td>
+              <td>{m.data.parent_id}</td>
+              <td>
+                {m.data.i18n.uk.name} <code>{m.data.i18n.uk.link}</code>
+              </td>
+              <td>
+                {m.data.i18n.ru.name} <code>{m.data.i18n.ru.link}</code>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section id="pages">
+      <h2>pages</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>slug / layout</th>
+            <th>UK: title · h1 · description</th>
+            <th>RU: title · h1 · description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {pages.map((p) => (
+            <tr>
+              <td>
+                <code>{p.data.slug}</code>
+                <br />
+                {p.data.layout}
+                {!p.data.is_indexed && (
+                  <>
+                    <br />
+                    <em>noindex</em>
+                  </>
+                )}
+              </td>
+              {(['uk', 'ru'] as const).map((l) => (
+                <td>
+                  <strong>{p.data.i18n[l].title}</strong>
+                  <br />
+                  {p.data.i18n[l].h1}
+                  <br />
+                  <small>{p.data.i18n[l].description || <em>(порожньо → див. seoDescriptions)</em>}</small>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section id="heroes">
+      <h2>heroes</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>url</th>
+            <th>UK</th>
+            <th>RU</th>
+          </tr>
+        </thead>
+        <tbody>
+          {heroes.map((h) => (
+            <tr>
+              <td>
+                <code>{h.data.url}</code>
+                <br />
+                <small>{h.data.image}</small>
+              </td>
+              <td>
+                <strong>{h.data.i18n.uk.headline}</strong>
+                <br />
+                {h.data.i18n.uk.content}
+              </td>
+              <td>
+                {h.data.i18n.ru ? (
+                  <>
+                    <strong>{h.data.i18n.ru.headline}</strong>
+                    <br />
+                    {h.data.i18n.ru.content}
+                  </>
+                ) : (
+                  <em>немає</em>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section id="services">
+      <h2>services (послуги й прайс)</h2>
+      {services.map((s) => (
+        <article class="mb-10">
+          <h3>
+            <a href={servicePath(s.data.slug, 'uk')}>{s.data.i18n.uk.name}</a> / {s.data.i18n.ru.name}
+            {!s.data.is_published && ' — не опубліковано'}
+          </h3>
+          <p>
+            <small>
+              UK{isGenerated(s.data.i18n.uk.description) && ' (згенеровано)'}:{' '}
+              {desc(`service:${s.data.slug}`, s.data.i18n.uk.description, 'uk')}
+              <br />
+              RU{isGenerated(s.data.i18n.ru.description) && ' (згенеровано)'}:{' '}
+              {desc(`service:${s.data.slug}`, s.data.i18n.ru.description, 'ru')}
+            </small>
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>UK</th>
+                <th>RU</th>
+                <th>Ціна</th>
+              </tr>
+            </thead>
+            <tbody>
+              {s.data.prices.map((p) => (
+                <tr>
+                  <td class="tabular">{p.sort}</td>
+                  <td>
+                    {p.i18n.uk.name}
+                    {p.i18n.uk.note && (
+                      <>
+                        <br />
+                        <small>{p.i18n.uk.note}</small>
+                      </>
+                    )}
+                  </td>
+                  <td>{p.i18n.ru.name}</td>
+                  <td class="tabular whitespace-nowrap">{priceText(p, 'uk')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </article>
+      ))}
+    </section>
+
+    <section id="serviceCategories">
+      <h2>serviceCategories (старі категорії → редірект на /price)</h2>
+      <ul>
+        {serviceCategories.map((c) => (
+          <li>
+            <code>{c.data.slug}</code> — {c.data.i18n.uk.name} / {c.data.i18n.ru.name}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="products">
+      <h2>products (обладнання)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>slug</th>
+            <th>UK</th>
+            <th>RU</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody>
+          {products.map((p) => (
+            <tr>
+              <td>
+                <small>
+                  <code>{p.data.slug}</code>
+                </small>
+              </td>
+              <td>
+                {p.data.is_published ? (
+                  <a href={productPath(p.data.slug, 'uk')}>{p.data.i18n.uk.name}</a>
+                ) : (
+                  p.data.i18n.uk.name
+                )}
+                <br />
+                <small>
+                  {p.data.is_published
+                    ? desc(`product:${p.data.slug}`, p.data.i18n.uk.description, 'uk')
+                    : ''}
+                </small>
+              </td>
+              <td>
+                {p.data.i18n.ru.name}
+                <br />
+                <small>
+                  {p.data.is_published
+                    ? desc(`product:${p.data.slug}`, p.data.i18n.ru.description, 'ru')
+                    : ''}
+                </small>
+              </td>
+              <td>
+                {p.data.is_published
+                  ? `опубліковано · фото: ${1 + p.data.gallery.length}`
+                  : 'не опубліковано (301 → каталог)'}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section id="productCategories">
+      <h2>productCategories</h2>
+      <ul>
+        {productCategories.map((c) => (
+          <li>
+            <code>{c.data.slug}</code> — {c.data.i18n.uk.name} / {c.data.i18n.ru.name}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="faqs">
+      <h2>faqs</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>UK</th>
+            <th>RU</th>
+          </tr>
+        </thead>
+        <tbody>
+          {faqs.map((f) => (
+            <tr>
+              <td class="tabular">
+                {f.data.sort}
+                {!f.data.active && ' (вимкнено)'}
+              </td>
+              <td>
+                <strong>{f.data.i18n.uk.question}</strong>
+                <br />
+                {f.data.i18n.uk.answer}
+              </td>
+              <td>
+                <strong>{f.data.i18n.ru.question}</strong>
+                <br />
+                {f.data.i18n.ru.answer}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+
+    <section id="seoDescriptions">
+      <h2>seoDescriptions (згенеровані — TODO: перевірити)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ключ</th>
+            <th>UK</th>
+            <th>RU</th>
+          </tr>
+        </thead>
+        <tbody>
+          {seo.map((d) => (
+            <tr>
+              <td>
+                <code>{d.id}</code>
+              </td>
+              <td>
+                {d.data.uk} <small class="tabular">({d.data.uk.length})</small>
+              </td>
+              <td>
+                {d.data.ru} <small class="tabular">({d.data.ru.length})</small>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</Base>

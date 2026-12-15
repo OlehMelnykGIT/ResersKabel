@@ -14,4 +14,6 @@ export default [
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
     },
   },
+  // Глобальні типи (ImageMetadata тощо) перевіряє TypeScript, no-undef для TS/Astro лише шкодить
+  { files: ['**/*.ts', '**/*.astro'], rules: { 'no-undef': 'off' } },
 ];

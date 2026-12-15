@@ -64,9 +64,19 @@ const t = useT(lang);
 const site = await getSite();
 
 const canonical = localizePath(path, lang);
-const og = await getImage({ src: Astro.props.ogImage ?? ogDefault, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const og = await getImage({
+  src: Astro.props.ogImage ?? ogDefault,
+  width: 1200,
+  height: 630,
+  fit: 'cover',
+  format: 'jpg',
+});
 const ogUrl = new URL(og.src, Astro.site).href;
-const logo = await getImage({ src: resolveLegacyImage('images/logo/resourse-kabel-512.webp'), width: 512, format: 'png' });
+const logo = await getImage({
+  src: resolveLegacyImage('images/logo/resourse-kabel-512.webp'),
+  width: 512,
+  format: 'png',
+});
 const logoUrl = new URL(logo.src, Astro.site).href;
 
 const schema = [localBusiness(site, lang, logoUrl, ogUrl), ...jsonLd];
@@ -131,8 +141,9 @@ const consentDefault = `window.dataLayer=window.dataLayer||[];function gtag(){da
     <a
       href="#main"
       class="sr-only-focusable fixed top-3 left-3 z-[100] rounded-lg bg-copper px-4 py-3 font-semibold text-graphite"
-      >{t('a11y.skip')}</a
     >
+      {t('a11y.skip')}
+    </a>
     <Header lang={lang} alternates={alternates} currentPath={path} />
     <main id="main" tabindex="-1" class="flex-1 outline-none">
       <slot />

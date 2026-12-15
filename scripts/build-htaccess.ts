@@ -7,6 +7,9 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildRedirects, UNKNOWN_PRODUCT_FALLBACK } from './redirects';
 
+/** Абсолютна ціль: одразу https і канонічний хост (www→без www уже відпрацював вище). */
+const ABS = 'https://%{HTTP_HOST}';
+
 const DIST = join(import.meta.dirname, '..', 'dist');
 if (!existsSync(DIST)) {
   console.error('build-htaccess: немає папки dist/ — спочатку `astro build`');
@@ -14,7 +17,7 @@ if (!existsSync(DIST)) {
 }
 
 const redirects = buildRedirects()
-  .map((r) => `# ${r.note}\nRewriteRule ${r.pattern} ${r.target} [R=301,L]`)
+  .map((r) => `# ${r.note}\nRewriteRule ${r.pattern} ${ABS}${r.target} [R=301,L]`)
   .join('\n');
 
 const htaccess = `# =====================================================================
@@ -57,7 +60,7 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,NE]
 RewriteRule ^api/ - [L]
 
 # --- 3. Головна RU: канонічна адреса /ru/ (як на старому сайті) -----------
-RewriteRule ^ru$ /ru/ [R=301,L]
+RewriteRule ^ru$ https://%{HTTP_HOST}/ru/ [R=301,L]
 RewriteRule ^ru/$ /ru.html [L]
 
 # --- 4. Службові URL ------------------------------------------------------
@@ -66,22 +69,22 @@ RewriteRule ^(ru/)?404/?$ - [R=404,L]
 # Пряме звернення до *.html → чиста адреса. THE_REQUEST — оригінальний запит,
 # тож внутрішні переписування (/price → price.html) сюди не потрапляють.
 RewriteCond %{THE_REQUEST} \\s/+index\\.html[\\s?]
-RewriteRule ^ / [R=301,L]
+RewriteRule ^ https://%{HTTP_HOST}/ [R=301,L]
 RewriteCond %{THE_REQUEST} \\s/+ru\\.html[\\s?]
-RewriteRule ^ /ru/ [R=301,L]
+RewriteRule ^ https://%{HTTP_HOST}/ru/ [R=301,L]
 RewriteCond %{THE_REQUEST} \\s/+([^?\\s]+?)\\.html[\\s?]
-RewriteRule ^ /%1 [R=301,L,NE]
+RewriteRule ^ https://%{HTTP_HOST}/%1 [R=301,L,NE]
 
 # --- 5. 301-редіректи старого сайту ---------------------------------------
 ${redirects}
 
 # Інші неіснуючі товари → каталог обладнання
 RewriteCond %{REQUEST_FILENAME}.html !-f
-RewriteRule ${UNKNOWN_PRODUCT_FALLBACK.pattern} ${UNKNOWN_PRODUCT_FALLBACK.target} [R=301,L]
+RewriteRule ${UNKNOWN_PRODUCT_FALLBACK.pattern} ${ABS}${UNKNOWN_PRODUCT_FALLBACK.target} [R=301,L]
 
 # --- 6. Слеш у кінці → без слеша (крім /ru/) -------------------------------
 RewriteCond %{REQUEST_URI} !^/ru/$
-RewriteRule ^(.+)/$ /$1 [R=301,L]
+RewriteRule ^(.+)/$ https://%{HTTP_HOST}/$1 [R=301,L]
 
 # --- 7. Чисті URL: /price → price.html ------------------------------------
 RewriteCond %{REQUEST_FILENAME} !-f
@@ -126,6 +129,7 @@ RewriteRule ^(.+?)/?$ - [R=404,L]
   # Файли з хешем у назві (/_astro/*) — рік, незмінні
   <If "%{REQUEST_URI} =~ m#^/_astro/#">
     Header set Cache-Control "public, max-age=31536000, immutable"
+    Header unset Expires
   </If>
   <FilesMatch "\\.html$">
     Header set Cache-Control "no-cache"

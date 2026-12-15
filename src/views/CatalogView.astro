@@ -51,7 +51,13 @@ const jsonLd = [
 ];
 ---
 
-<Base lang={lang} title={withBrand(text.title === text.name ? text.h1 : text.title)} description={text.description} path="/categories/recycle-cable-equipment" jsonLd={jsonLd}>
+<Base
+  lang={lang}
+  title={withBrand(text.title === text.name ? text.h1 : text.title)}
+  description={text.description}
+  path="/categories/recycle-cable-equipment"
+  jsonLd={jsonLd}
+>
   <Hero
     lang={lang}
     title={text.h1}
@@ -66,30 +72,36 @@ const jsonLd = [
     <div class="container-site">
       <SectionHead eyebrow={text.name} title={t('product.catalogSubtitle')} id="catalog-title" />
       <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {
-          products.map((p) => (
-            <li>
-              <ProductCard lang={lang} product={p} headingLevel="h3" />
-            </li>
-          ))
-        }
+        {products.map((p) => (
+          <li>
+            <ProductCard lang={lang} product={p} headingLevel="h3" />
+          </li>
+        ))}
       </ul>
     </div>
   </section>
 
-  {
-    rest.length > 0 && (
-      <section class="on-light section bg-white">
-        <div class="container-site max-w-4xl">
-          <div class="space-y-4 text-lg text-steel-ink [&_strong]:font-semibold [&_strong]:text-graphite">
-            {rest.map((p) =>
-              isSubhead(p) ? <h2 class="pt-6 text-2xl text-graphite first:pt-0">{plainText(p)}</h2> : <p set:html={p} />,
-            )}
-          </div>
+  {rest.length > 0 && (
+    <section class="on-light section bg-white">
+      <div class="container-site max-w-4xl">
+        <div class="space-y-4 text-lg text-steel-ink [&_strong]:font-semibold [&_strong]:text-graphite">
+          {rest.map((p) =>
+            isSubhead(p) ? (
+              <h2 class="pt-6 text-2xl text-graphite first:pt-0">{plainText(p)}</h2>
+            ) : (
+              <p set:html={p} />
+            ),
+          )}
         </div>
-      </section>
-    )
-  }
+      </div>
+    </section>
+  )}
 
-  <CtaBlock lang={lang} uid="catalog" title={t('product.consultTitle')} text={t('product.consultText')} product={text.name} />
+  <CtaBlock
+    lang={lang}
+    uid="catalog"
+    title={t('product.consultTitle')}
+    text={t('product.consultText')}
+    product={text.name}
+  />
 </Base>

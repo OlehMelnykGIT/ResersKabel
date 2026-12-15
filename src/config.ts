@@ -8,10 +8,11 @@
  * TODO: уточнити графік у власника (див. TODO.md). Поки що — значення з основної (UK) версії.
  * Можливі значення: 'mo-su' | 'mo-fr' | 'mo-sa'
  */
-export const SCHEDULE_DAYS: 'mo-su' | 'mo-fr' | 'mo-sa' = 'mo-su';
+export type ScheduleDays = 'mo-su' | 'mo-fr' | 'mo-sa';
+export const SCHEDULE_DAYS = 'mo-su' as ScheduleDays;
 
 /** Дні для Schema.org openingHoursSpecification. */
-export const SCHEDULE_SCHEMA_DAYS: Record<typeof SCHEDULE_DAYS, string[]> = {
+export const SCHEDULE_SCHEMA_DAYS: Record<ScheduleDays, string[]> = {
   'mo-su': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
   'mo-fr': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
   'mo-sa': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],

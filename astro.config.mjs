@@ -54,6 +54,7 @@ export default defineConfig({
     }),
   ],
   vite: {
+    // @ts-expect-error — типи Vite у @tailwindcss/vite і astro різняться (лише типи)
     plugins: [tailwindcss()],
   },
 });

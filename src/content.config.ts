@@ -211,7 +211,11 @@ const seoDescriptions = defineCollection({
         .map(([id, v]) => ({ id, ...(v as object) })),
   }),
   schema: z
-    .object({ id: z.string().regex(/^(page|service|product):[a-z0-9-]+$/), uk: str.min(120).max(170), ru: str.min(120).max(170) })
+    .object({
+      id: z.string().regex(/^(page|service|product):[a-z0-9-]+$/),
+      uk: str.min(120).max(170),
+      ru: str.min(120).max(170),
+    })
     .strict(),
 });
 

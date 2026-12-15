@@ -65,7 +65,8 @@ export const telHref = (phone: string) => `tel:+${phone.replace(/\D/g, '')}`;
 export const viberHref = (num: string) => `viber://chat?number=%2B${num.replace(/\D/g, '')}`;
 export const whatsappHref = (num: string) => `https://wa.me/${num.replace(/\D/g, '')}`;
 /** Telegram у старому site.json був записаний як «/resurskabel» — нормалізуємо до https://t.me/… */
-export const telegramHref = (v: string) => (v.startsWith('http') ? v : `https://t.me/${v.replace(/^\/+/, '')}`);
+export const telegramHref = (v: string) =>
+  v.startsWith('http') ? v : `https://t.me/${v.replace(/^\/+/, '')}`;
 
 /* -------------------------------------------------------- допоміжне */
 export const shortText = (html: string) => plainText(html);

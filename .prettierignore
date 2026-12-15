@@ -5,3 +5,6 @@ content
 assets
 package-lock.json
 public/api
+PROMPT.md
+*.md
+lead-config.example.php

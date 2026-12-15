@@ -22,7 +22,12 @@ const description = await descriptionFor('page:404', lang, text.description);
 <Base lang={lang} title={text.title} description={description} path="/404" noindex alternates={null}>
   <section class="dark relative isolate flex min-h-[70vh] items-center overflow-hidden bg-graphite text-white">
     <div class="container-site py-20">
-      <p class="font-display text-[7rem] leading-none font-bold text-copper tabular sm:text-[10rem]" aria-hidden="true">404</p>
+      <p
+        class="font-display text-[7rem] leading-none font-bold text-copper tabular sm:text-[10rem]"
+        aria-hidden="true"
+      >
+        404
+      </p>
       <h1 class="mt-4 text-3xl sm:text-4xl">{text.h1.replace(/^404\s*/, '')}</h1>
       {message && <p class="mt-4 max-w-xl text-lg text-white/75">{plainText(message)}</p>}
       <div class="mt-8 flex flex-wrap gap-3">
@@ -30,7 +35,9 @@ const description = await descriptionFor('page:404', lang, text.description);
           <Icon name="lucide:arrow-right" class="size-5 rotate-180" aria-hidden="true" />
           {t('notFound.home')}
         </a>
-        <a href={localizePath('/price', lang)} class="btn btn-outline">{t('notFound.price')}</a>
+        <a href={localizePath('/price', lang)} class="btn btn-outline">
+          {t('notFound.price')}
+        </a>
       </div>
     </div>
     <CableLines class="absolute inset-x-0 bottom-0" />

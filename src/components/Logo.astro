@@ -14,6 +14,18 @@ const t = useT(lang);
 const logo = resolveLegacyImage('images/logo/top-logo.webp');
 ---
 
-<a href={localizePath('/', lang)} class:list={['inline-flex shrink-0 items-center rounded-md', cls]} aria-label={t('a11y.logo')}>
-  <Image src={logo} alt="Ресурс Кабель" width={119} height={40} format="webp" loading="eager" class="h-10 w-auto" />
+<a
+  href={localizePath('/', lang)}
+  class:list={['inline-flex shrink-0 items-center rounded-md', cls]}
+  aria-label={t('a11y.logo')}
+>
+  <Image
+    src={logo}
+    alt="Ресурс Кабель"
+    width={119}
+    height={40}
+    format="webp"
+    loading="eager"
+    class="h-10 w-auto"
+  />
 </a>

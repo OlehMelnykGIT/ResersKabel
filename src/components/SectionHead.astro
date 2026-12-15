@@ -14,7 +14,13 @@ const H = level;
 ---
 
 <div class:list={['max-w-3xl', align === 'center' && 'mx-auto text-center', cls]}>
-  {eyebrow && <p class:list={['eyebrow', dark && 'eyebrow-dark', align === 'center' && 'justify-center']}>{eyebrow}</p>}
-  {title && <H id={id} class:list={['title-section mt-3', dark ? 'text-white' : 'text-graphite']}>{title}</H>}
+  {eyebrow && (
+    <p class:list={['eyebrow', dark && 'eyebrow-dark', align === 'center' && 'justify-center']}>{eyebrow}</p>
+  )}
+  {title && (
+    <H id={id} class:list={['title-section mt-3', dark ? 'text-white' : 'text-graphite']}>
+      {title}
+    </H>
+  )}
   {lead && <p class:list={['mt-4 text-lg', dark ? 'text-white/75' : 'text-steel-ink']} set:html={lead} />}
 </div>

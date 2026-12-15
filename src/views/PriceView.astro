@@ -9,7 +9,7 @@ import Hero from '~/components/Hero.astro';
 import PriceTable from '~/components/PriceTable.astro';
 import CtaBlock from '~/components/CtaBlock.astro';
 import type { Lang } from '~/i18n/utils';
-import { localizePath, useT, type TKey } from "~/i18n/utils";
+import { localizePath, useT, type TKey } from '~/i18n/utils';
 import { descriptionFor, getHero, getPage, getServices, getSite, servicePath } from '~/lib/data';
 import { extractSections, norm } from '~/lib/extract';
 import { formatDate, formatPrice } from '~/lib/price';
@@ -59,7 +59,12 @@ const jsonLd = [
       url: servicePath(g.slug, lang),
       items: g.rows.map((r) => {
         const p = formatPrice(r, lang);
-        return { name: r.i18n[lang].name, min: p.min, max: p.max, text: p.unit ? `${p.value} ${p.unit}` : p.value };
+        return {
+          name: r.i18n[lang].name,
+          min: p.min,
+          max: p.max,
+          text: p.unit ? `${p.value} ${p.unit}` : p.value,
+        };
       }),
     })),
   ),
@@ -85,27 +90,39 @@ const description = await descriptionFor('page:price', lang, text.description);
 
   <div class="on-light bg-paper">
     <!-- Вкладки груп + пошук (липка панель) -->
-    <div class="sticky top-16 z-30 border-b border-graphite/10 bg-paper/95 backdrop-blur lg:top-[76px]" data-price-toolbar>
+    <div
+      class="sticky top-16 z-30 border-b border-graphite/10 bg-paper/95 backdrop-blur lg:top-[76px]"
+      data-price-toolbar
+    >
       <div class="container-site flex flex-col gap-3 py-3 lg:flex-row lg:items-center lg:justify-between">
-        <nav aria-label={t('price.tabsLabel')} class="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0">
+        <nav
+          aria-label={t('price.tabsLabel')}
+          class="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:px-0"
+        >
           <ul class="flex gap-2 whitespace-nowrap">
             <li>
-              <a href="#price-all" class="price-tab" aria-current="true" data-tab="all">{t('price.all')}</a>
+              <a href="#price-all" class="price-tab" aria-current="true" data-tab="all">
+                {t('price.all')}
+              </a>
             </li>
-            {
-              groups.map((g) => (
-                <li>
-                  <a href={`#${g.slug}`} class="price-tab" data-tab={g.slug}>
-                    {g.tab}
-                  </a>
-                </li>
-              ))
-            }
+            {groups.map((g) => (
+              <li>
+                <a href={`#${g.slug}`} class="price-tab" data-tab={g.slug}>
+                  {g.tab}
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
         <div class="relative w-full lg:w-80" data-search-wrap hidden>
-          <label for="price-search" class="sr-only">{t('price.search')}</label>
-          <Icon name="lucide:search" class="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-steel-ink" aria-hidden="true" />
+          <label for="price-search" class="sr-only">
+            {t('price.search')}
+          </label>
+          <Icon
+            name="lucide:search"
+            class="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-steel-ink"
+            aria-hidden="true"
+          />
           <input
             id="price-search"
             type="search"
@@ -121,41 +138,46 @@ const description = await descriptionFor('page:price', lang, text.description);
     <section class="section pt-10 lg:pt-14" id="price-all" aria-labelledby="price-list-title">
       <div class="container-site">
         <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <h2 id="price-list-title" class="title-section max-w-3xl text-graphite">{subtitle ?? text.h1}</h2>
-          <p class="text-steel-ink">{t('price.unitNote')} {t('price.negotiableNote')}</p>
+          <h2 id="price-list-title" class="title-section max-w-3xl text-graphite">
+            {subtitle ?? text.h1}
+          </h2>
+          <p class="text-steel-ink">
+            {t('price.unitNote')} {t('price.negotiableNote')}
+          </p>
         </div>
 
         <div class="mt-8 grid gap-6" data-price-groups>
-          {
-            groups.map((g) => (
-              <section id={g.slug} aria-label={g.name} class="scroll-mt-44" data-group={g.slug}>
-                <PriceTable
-                  lang={lang}
-                  caption={g.name}
-                  captionHref={servicePath(g.slug, lang)}
-                  rows={g.rows}
-                  stickyTop="top-[8.5rem] lg:top-[8.75rem]"
-                />
-              </section>
-            ))
-          }
+          {groups.map((g) => (
+            <section id={g.slug} aria-label={g.name} class="scroll-mt-44" data-group={g.slug}>
+              <PriceTable
+                lang={lang}
+                caption={g.name}
+                captionHref={servicePath(g.slug, lang)}
+                rows={g.rows}
+                stickyTop="top-[8.5rem] lg:top-[8.75rem]"
+              />
+            </section>
+          ))}
         </div>
-        <p class="mt-6 rounded-xl bg-white p-5 text-steel-ink shadow-[var(--shadow-card)]" data-no-results role="status" hidden>
+        <p
+          class="mt-6 rounded-xl bg-white p-5 text-steel-ink shadow-[var(--shadow-card)]"
+          data-no-results
+          role="status"
+          hidden
+        >
           {t('price.noResults')}
         </p>
 
-        {
-          notes.length > 0 && (
-            <div class="mt-10 grid gap-3 rounded-2xl border border-copper/30 bg-copper/5 p-6 text-ink lg:p-8">
-              {notes.map((n) => (
-                <p class="flex gap-3">
-                  <Icon name="lucide:info" class="mt-1 size-5 shrink-0 text-copper-ink" aria-hidden="true" />
-                  <span>{n}</span>
-                </p>
-              ))}
-            </div>
-          )
-        }
+        {notes.length > 0 && (
+          <div class="mt-10 grid gap-3 rounded-2xl border border-copper/30 bg-copper/5 p-6 text-ink lg:p-8">
+            {notes.map((n) => (
+              <p class="flex gap-3">
+                <Icon name="lucide:info" class="mt-1 size-5 shrink-0 text-copper-ink" aria-hidden="true" />
+                <span>{n}</span>
+              </p>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   </div>

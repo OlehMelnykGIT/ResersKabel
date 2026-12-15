@@ -40,10 +40,22 @@ await sharp(bg)
 
 // Favicons
 for (const s of [16, 32, 48, 96, 144, 192]) {
-  fs.copyFileSync(legacy(`images/favicon/favicon-${s}x${s}.png`), path.join(ROOT, `public/favicon-${s}x${s}.png`));
+  fs.copyFileSync(
+    legacy(`images/favicon/favicon-${s}x${s}.png`),
+    path.join(ROOT, `public/favicon-${s}x${s}.png`),
+  );
 }
-await sharp(legacy('images/favicon/favicon-192x192.png')).resize(180, 180).png().toFile(path.join(ROOT, 'public/apple-touch-icon.png'));
-await sharp(legacy('images/logo/resourse-kabel-512.webp')).resize(512, 512).png().toFile(path.join(ROOT, 'public/icon-512.png'));
-await sharp(legacy('images/favicon/favicon-48x48.png')).resize(32, 32).toFormat('png').toFile(path.join(ROOT, 'public/favicon.png'));
+await sharp(legacy('images/favicon/favicon-192x192.png'))
+  .resize(180, 180)
+  .png()
+  .toFile(path.join(ROOT, 'public/apple-touch-icon.png'));
+await sharp(legacy('images/logo/resourse-kabel-512.webp'))
+  .resize(512, 512)
+  .png()
+  .toFile(path.join(ROOT, 'public/icon-512.png'));
+await sharp(legacy('images/favicon/favicon-48x48.png'))
+  .resize(32, 32)
+  .toFormat('png')
+  .toFile(path.join(ROOT, 'public/favicon.png'));
 fs.copyFileSync(path.join(ROOT, 'public/favicon-48x48.png'), path.join(ROOT, 'public/favicon.ico.png'));
 console.log('brand assets: OK');

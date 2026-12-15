@@ -35,7 +35,9 @@ export function sanitizeInline(html: string, lang: Lang): string {
         const href = normalizeHref(attribs.href ?? '', lang);
         return {
           tagName: 'a',
-          attribs: isExternal(href) ? { href, target: '_blank', rel: 'noopener noreferrer' } : { href },
+          attribs: (isExternal(href)
+            ? { href, target: '_blank', rel: 'noopener noreferrer' }
+            : { href }) as Record<string, string>,
         };
       },
     },
@@ -78,7 +80,9 @@ export function sanitizeRich(html: string, lang: Lang): string {
         const href = normalizeHref(attribs.href ?? '', lang);
         return {
           tagName: 'a',
-          attribs: isExternal(href) ? { href, target: '_blank', rel: 'noopener noreferrer' } : { href },
+          attribs: (isExternal(href)
+            ? { href, target: '_blank', rel: 'noopener noreferrer' }
+            : { href }) as Record<string, string>,
         };
       },
     },

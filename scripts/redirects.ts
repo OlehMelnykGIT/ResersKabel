@@ -76,8 +76,16 @@ export function buildRedirects(): Redirect[] {
     ['transformator', '/service/pryiom-transformatoriv'],
   ];
   for (const [prefix, target] of byPrefix) {
-    out.push({ pattern: `^products/${prefix}[a-z0-9-]*/?$`, target, note: `старі товари ${prefix}* → послуга` });
-    out.push({ pattern: `^ru/products/${prefix}[a-z0-9-]*/?$`, target: `/ru${target}`, note: `старі товари ${prefix}* (ru)` });
+    out.push({
+      pattern: `^products/${prefix}[a-z0-9-]*/?$`,
+      target,
+      note: `старі товари ${prefix}* → послуга`,
+    });
+    out.push({
+      pattern: `^ru/products/${prefix}[a-z0-9-]*/?$`,
+      target: `/ru${target}`,
+      note: `старі товари ${prefix}* (ru)`,
+    });
   }
 
   // 4. Сторінка «всі послуги» більше не існує → головна
@@ -93,10 +101,16 @@ export function buildRedirects(): Redirect[] {
  * Інші товари, яких немає серед згенерованих сторінок → каталог.
  * У .htaccess це правило з умовою «файлу немає» (див. build-htaccess.ts).
  */
-export const UNKNOWN_PRODUCT_FALLBACK = { pattern: '^(ru/)?products/[^/]+/?$', target: `/$1${CATALOG.slice(1)}` };
+export const UNKNOWN_PRODUCT_FALLBACK = {
+  pattern: '^(ru/)?products/[^/]+/?$',
+  target: `/$1${CATALOG.slice(1)}`,
+};
 
 /** Перевірка шляху на редірект (для check-urls). Повертає ціль або null. */
-export function matchRedirect(path: string, rules = buildRedirects()): { target: string; note: string } | null {
+export function matchRedirect(
+  path: string,
+  rules = buildRedirects(),
+): { target: string; note: string } | null {
   const p = path.replace(/^\/+/, '');
   for (const r of rules) {
     const m = p.match(new RegExp(r.pattern));

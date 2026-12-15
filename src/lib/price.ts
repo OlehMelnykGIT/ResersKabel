@@ -30,15 +30,18 @@ export interface FormattedPrice {
 export function formatPrice(row: PriceRowData, lang: Lang): FormattedPrice {
   const t = useT(lang);
   const unit = t('common.perKg');
-  if (row.price !== null) return { value: nf.format(row.price), unit, isNumeric: true, min: row.price, max: row.price };
+  if (row.price !== null)
+    return { value: nf.format(row.price), unit, isNumeric: true, min: row.price, max: row.price };
   const { price_from: a, price_to: b } = row;
   if (a !== null && b !== null) {
     return a === b
       ? { value: nf.format(a), unit, isNumeric: true, min: a, max: a }
       : { value: `${nf.format(a)}–${nf.format(b)}`, unit, isNumeric: true, min: a, max: b };
   }
-  if (a !== null) return { value: `${lang === 'uk' ? 'від' : 'от'} ${nf.format(a)}`, unit, isNumeric: true, min: a };
-  if (b !== null) return { value: `${lang === 'uk' ? 'до' : 'до'} ${nf.format(b)}`, unit, isNumeric: true, max: b };
+  if (a !== null)
+    return { value: `${lang === 'uk' ? 'від' : 'от'} ${nf.format(a)}`, unit, isNumeric: true, min: a };
+  if (b !== null)
+    return { value: `${lang === 'uk' ? 'до' : 'до'} ${nf.format(b)}`, unit, isNumeric: true, max: b };
   const txt = row.i18n[lang].note.trim() || row.i18n[lang].description.trim() || t('common.negotiable');
   return { value: txt, unit: '', isNumeric: false };
 }

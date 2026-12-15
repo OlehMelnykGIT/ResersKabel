@@ -100,7 +100,8 @@ for (const [href, files] of broken) {
 }
 
 // 4. .htaccess
-if (!existsSync(join(DIST, '.htaccess'))) errors.push('dist/.htaccess не згенеровано (scripts/build-htaccess.ts)');
+if (!existsSync(join(DIST, '.htaccess')))
+  errors.push('dist/.htaccess не згенеровано (scripts/build-htaccess.ts)');
 
 console.log('check-urls: адреси старого сайту');
 console.log(rows.join('\n'));

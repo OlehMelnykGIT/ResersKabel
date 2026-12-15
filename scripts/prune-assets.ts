@@ -39,4 +39,6 @@ for (const name of readdirSync(ASSETS)) {
   unlinkSync(p);
   removed++;
 }
-console.log(`prune-assets: видалено ${removed} невикористаних зображень (${(bytes / 1048576).toFixed(1)} МБ)`);
+console.log(
+  `prune-assets: видалено ${removed} невикористаних зображень (${(bytes / 1048576).toFixed(1)} МБ)`,
+);

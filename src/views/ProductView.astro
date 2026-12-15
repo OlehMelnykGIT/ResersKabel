@@ -49,12 +49,16 @@ const name = productShortName(product, lang);
 const perf = productPerformance(product, lang);
 
 const sections = extractSections(product.body_html[lang], { lang });
-const badges = sections.find((s) => !s.label && !s.title && s.chips.length >= 2 && !s.specs.length && !s.items.length);
+const badges = sections.find(
+  (s) => !s.label && !s.title && s.chips.length >= 2 && !s.specs.length && !s.items.length,
+);
 const info = sections.find((s) => s.specs.length > 0);
 const faq = sections.flatMap((s) => s.faq);
 const extra = sections.filter((s) => s !== badges && s !== info && !s.faq.length && !isCtaSection(s));
 const specsLabel = t('product.specs').toLocaleLowerCase(lang);
-const model = info?.chips.find((c) => c.toLocaleLowerCase(lang) !== specsLabel && /модел|model|^[A-Z]{1,3}[\s-]?[A-Z0-9]/i.test(c));
+const model = info?.chips.find(
+  (c) => c.toLocaleLowerCase(lang) !== specsLabel && /модел|model|^[A-Z]{1,3}[\s-]?[A-Z0-9]/i.test(c),
+);
 const videos = sections.flatMap((s) => s.videos);
 const modelCode = (model ?? '').replace(/^(Модель|Model)\s*/i, '').trim() || undefined;
 
@@ -68,7 +72,15 @@ const crumbs = [
   { name, href: productPath(slug, lang) },
 ];
 const schemaImages = await Promise.all(
-  images.slice(0, 4).map(async (src) => new URL((await getImage({ src: resolveLegacyImage(src), width: 1200, format: 'jpg' })).src, Astro.site).href),
+  images
+    .slice(0, 4)
+    .map(
+      async (src) =>
+        new URL(
+          (await getImage({ src: resolveLegacyImage(src), width: 1200, format: 'jpg' })).src,
+          Astro.site,
+        ).href,
+    ),
 );
 const description = await descriptionFor(`product:${slug}`, lang, text.description);
 const jsonLd = [
@@ -102,145 +114,165 @@ let tone = 0;
       <div class="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-2 lg:gap-14">
         <Gallery lang={lang} images={images} alt={alt} />
         <div>
-          {model && <p class="inline-flex rounded-full bg-graphite px-3 py-1 text-sm font-semibold text-copper-light">{model}</p>}
+          {model && (
+            <p class="inline-flex rounded-full bg-graphite px-3 py-1 text-sm font-semibold text-copper-light">
+              {model}
+            </p>
+          )}
           <h1 class="mt-4 text-[1.75rem] leading-tight text-graphite sm:text-4xl">{text.h1}</h1>
           <p class="mt-4 text-lg text-steel-ink">{shortText(text.short_description)}</p>
-          {
-            badges && (
-              <ul class="mt-6 grid grid-cols-2 gap-3">
-                {badges.chips.map((c) => {
-                  const b = splitChip(c);
-                  return (
-                    <li class="rounded-xl border border-graphite/10 bg-white p-4">
-                      {b.value ? (
-                        <>
-                          <span class="font-display block font-semibold text-graphite tabular">{b.value}</span>
-                          <span class="mt-1 block text-sm text-steel-ink">{b.label}</span>
-                        </>
-                      ) : (
-                        <span class="font-semibold text-graphite">{b.label}</span>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            )
-          }
+          {badges && (
+            <ul class="mt-6 grid grid-cols-2 gap-3">
+              {badges.chips.map((c) => {
+                const b = splitChip(c);
+                return (
+                  <li class="rounded-xl border border-graphite/10 bg-white p-4">
+                    {b.value ? (
+                      <>
+                        <span class="font-display block font-semibold text-graphite tabular">{b.value}</span>
+                        <span class="mt-1 block text-sm text-steel-ink">{b.label}</span>
+                      </>
+                    ) : (
+                      <span class="font-semibold text-graphite">{b.label}</span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
           <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 border-y border-graphite/10 py-5">
             <p class="font-display text-xl font-semibold text-graphite">{t('common.priceOnRequest')}</p>
-            {
-              perf && (
-                <p class="inline-flex items-center gap-2 text-steel-ink tabular">
-                  <Icon name="lucide:gauge" class="size-5 text-copper-ink" aria-hidden="true" />
-                  {perf}
-                </p>
-              )
-            }
+            {perf && (
+              <p class="inline-flex items-center gap-2 text-steel-ink tabular">
+                <Icon name="lucide:gauge" class="size-5 text-copper-ink" aria-hidden="true" />
+                {perf}
+              </p>
+            )}
           </div>
           <div class="mt-6 flex flex-wrap gap-3">
             <a href="#lead-form" class="btn btn-primary btn-lg" data-open-lead>
               {t('cta.consult')}
             </a>
-            <a href={viberHref(site.socials.viber)} class="btn btn-viber btn-lg">Viber</a>
-            <a href={telegramHref(site.socials.telegram)} target="_blank" rel="noopener noreferrer" class="btn btn-telegram btn-lg">Telegram</a>
+            <a href={viberHref(site.socials.viber)} class="btn btn-viber btn-lg">
+              Viber
+            </a>
+            <a
+              href={telegramHref(site.socials.telegram)}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-telegram btn-lg"
+            >
+              Telegram
+            </a>
           </div>
-          {
-            videos.length > 0 && (
-              <a href={videos[0]} target="_blank" rel="noopener noreferrer" class="link mt-5 inline-flex items-center gap-2 font-semibold">
-                <Icon name="lucide:play" class="size-5" aria-hidden="true" />
-                {t('product.video')}
-              </a>
-            )
-          }
+          {videos.length > 0 && (
+            <a
+              href={videos[0]}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="link mt-5 inline-flex items-center gap-2 font-semibold"
+            >
+              <Icon name="lucide:play" class="size-5" aria-hidden="true" />
+              {t('product.video')}
+            </a>
+          )}
         </div>
       </div>
     </div>
   </section>
 
-  {
-    info && (
-      <section class="on-light section bg-white" aria-labelledby="specs-title">
-        <div class="container-site grid gap-10 lg:grid-cols-2 lg:gap-14">
-          <div>
-            <SectionHead eyebrow={model} title={info.title ? sentenceCase(info.title) : name} level="h2" />
-            {info.paragraphs.map((p) => (
-              <p class="mt-5 text-lg text-steel-ink" set:html={p} />
-            ))}
-            {info.lists.map((list) => (
-              <ul class="mt-6 grid gap-3">
-                {list.map((li) => (
-                  <li class="flex gap-3">
-                    <Icon name="lucide:circle-check" class="mt-0.5 size-5 shrink-0 text-copper-ink" aria-hidden="true" />
-                    {li}
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </div>
-          <div class="overflow-hidden rounded-2xl border border-graphite/10">
-            <h2 id="specs-title" class="flex items-center gap-3 bg-graphite px-6 py-4 text-lg text-white">
-              <Icon name="lucide:cog" class="size-5 text-copper" aria-hidden="true" />
-              {t('product.specs')}
-            </h2>
-            <table class="w-full text-left">
-              <caption class="sr-only">
-                {t('product.specs')}: {name}
-              </caption>
-              <tbody class="divide-y divide-graphite/8">
-                {info.specs.map(([k, v]) => (
-                  <tr class="odd:bg-paper/60">
-                    <th scope="row" class="px-6 py-3.5 font-medium text-steel-ink">
-                      {k}
-                    </th>
-                    <td class="px-6 py-3.5 text-right font-semibold text-graphite tabular">{v}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+  {info && (
+    <section class="on-light section bg-white" aria-labelledby="specs-title">
+      <div class="container-site grid gap-10 lg:grid-cols-2 lg:gap-14">
+        <div>
+          <SectionHead eyebrow={model} title={info.title ? sentenceCase(info.title) : name} level="h2" />
+          {info.paragraphs.map((p) => (
+            <p class="mt-5 text-lg text-steel-ink" set:html={p} />
+          ))}
+          {info.lists.map((list) => (
+            <ul class="mt-6 grid gap-3">
+              {list.map((li) => (
+                <li class="flex gap-3">
+                  <Icon
+                    name="lucide:circle-check"
+                    class="mt-0.5 size-5 shrink-0 text-copper-ink"
+                    aria-hidden="true"
+                  />
+                  {li}
+                </li>
+              ))}
+            </ul>
+          ))}
         </div>
-      </section>
-    )
-  }
-
-  {
-    extra.map((s) => {
-      const isSteps = s.items.length > 1 && s.items.filter((i) => i.num).length >= s.items.length - 1;
-      if (isSteps) return <ContentSection lang={lang} section={s} dark />;
-      tone++;
-      return <ContentSection lang={lang} section={{ ...s, videos: [] }} tone={tone % 2 ? 'paper' : 'white'} />;
-    })
-  }
-
-  {
-    faq.length > 0 && (
-      <section class="on-light section bg-paper" aria-labelledby="product-faq-title">
-        <div class="container-site">
-          <SectionHead eyebrow="FAQ" title={t('product.faqTitle', { name: modelCode ?? name })} id="product-faq-title" />
-          <div class="mt-8">
-            <Faq items={faq} columns={2} />
-          </div>
+        <div class="overflow-hidden rounded-2xl border border-graphite/10">
+          <h2 id="specs-title" class="flex items-center gap-3 bg-graphite px-6 py-4 text-lg text-white">
+            <Icon name="lucide:cog" class="size-5 text-copper" aria-hidden="true" />
+            {t('product.specs')}
+          </h2>
+          <table class="w-full text-left">
+            <caption class="sr-only">
+              {t('product.specs')}: {name}
+            </caption>
+            <tbody class="divide-y divide-graphite/8">
+              {info.specs.map(([k, v]) => (
+                <tr class="odd:bg-paper/60">
+                  <th scope="row" class="px-6 py-3.5 font-medium text-steel-ink">
+                    {k}
+                  </th>
+                  <td class="px-6 py-3.5 text-right font-semibold text-graphite tabular">{v}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      </section>
-    )
-  }
+      </div>
+    </section>
+  )}
 
-  <CtaBlock lang={lang} uid="product" title={t('product.consultTitle')} text={t('product.consultText')} product={text.h1} />
+  {extra.map((s) => {
+    const isSteps = s.items.length > 1 && s.items.filter((i) => i.num).length >= s.items.length - 1;
+    if (isSteps) return <ContentSection lang={lang} section={s} dark />;
+    tone++;
+    return <ContentSection lang={lang} section={{ ...s, videos: [] }} tone={tone % 2 ? 'paper' : 'white'} />;
+  })}
+
+  {faq.length > 0 && (
+    <section class="on-light section bg-paper" aria-labelledby="product-faq-title">
+      <div class="container-site">
+        <SectionHead
+          eyebrow="FAQ"
+          title={t('product.faqTitle', { name: modelCode ?? name })}
+          id="product-faq-title"
+        />
+        <div class="mt-8">
+          <Faq items={faq} columns={2} />
+        </div>
+      </div>
+    </section>
+  )}
+
+  <CtaBlock
+    lang={lang}
+    uid="product"
+    title={t('product.consultTitle')}
+    text={t('product.consultText')}
+    product={text.h1}
+  />
 
   <section class="on-light section bg-white" aria-labelledby="related-title">
     <div class="container-site">
       <div class="flex flex-wrap items-end justify-between gap-4">
         <SectionHead title={t('product.related')} id="related-title" />
-        <a href={catalogPath(lang)} class="link font-semibold">{t('cta.catalog')}</a>
+        <a href={catalogPath(lang)} class="link font-semibold">
+          {t('cta.catalog')}
+        </a>
       </div>
       <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {
-          related.map((p) => (
-            <li>
-              <ProductCard lang={lang} product={p} />
-            </li>
-          ))
-        }
+        {related.map((p) => (
+          <li>
+            <ProductCard lang={lang} product={p} />
+          </li>
+        ))}
       </ul>
     </div>
   </section>

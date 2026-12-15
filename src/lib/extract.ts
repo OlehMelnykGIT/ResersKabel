@@ -198,7 +198,10 @@ export function extractSections(html: string, opts: ExtractOptions): ExSection[]
             isLeafish(e as Element) &&
             !hasClass(e as Element, HEADING_CLASS_RE) &&
             !hasClass(e as Element, NUM_CLASS_RE) &&
-            !$(e).parents().toArray().some((p) => p !== el && $el.find(p).length && isLeafish(p as Element)),
+            !$(e)
+              .parents()
+              .toArray()
+              .some((p) => p !== el && $el.find(p).length && isLeafish(p as Element)),
         )
         .map((e) => textOf(e as Element))
         .filter((v) => v && v !== item.title);
@@ -248,7 +251,9 @@ export function extractSections(html: string, opts: ExtractOptions): ExSection[]
       }
       // Посилання-обгортки карток і CTA-кнопки — не контент
       if (!norm($(el).text())) {
-        $(el).children().each((_, c) => visit(c));
+        $(el)
+          .children()
+          .each((_, c) => visit(c));
         return;
       }
       return;

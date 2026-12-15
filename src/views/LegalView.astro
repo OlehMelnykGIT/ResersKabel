@@ -24,12 +24,21 @@ const crumbs = [
 const description = await descriptionFor(`page:${slug}`, lang, text.description);
 ---
 
-<Base lang={lang} title={withBrand(text.title)} description={description} path={`/${slug}`} noindex={!page.is_indexed}>
+<Base
+  lang={lang}
+  title={withBrand(text.title)}
+  description={description}
+  path={`/${slug}`}
+  noindex={!page.is_indexed}
+>
   <section class="on-light bg-paper py-10 lg:py-16">
     <div class="container-site max-w-3xl">
       <Breadcrumbs lang={lang} items={crumbs} class="text-steel-ink" />
       <h1 class="mt-6 text-3xl text-graphite lg:text-[2.75rem]">{text.h1}</h1>
-      <div class="prose prose-site prose-lg mt-8 max-w-none prose-headings:font-display prose-h2:text-2xl" set:html={html} />
+      <div
+        class="prose prose-site prose-lg mt-8 max-w-none prose-headings:font-display prose-h2:text-2xl"
+        set:html={html}
+      />
     </div>
   </section>
 </Base>

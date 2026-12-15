@@ -18,8 +18,18 @@ interface Props {
   ogType?: 'website' | 'product' | 'article';
   jsonLd?: Record<string, unknown>[];
 }
-const { lang, title, description, canonical, alternates, noindex, ogImage, ogImageAlt, ogType = 'website', jsonLd = [] } =
-  Astro.props;
+const {
+  lang,
+  title,
+  description,
+  canonical,
+  alternates,
+  noindex,
+  ogImage,
+  ogImageAlt,
+  ogType = 'website',
+  jsonLd = [],
+} = Astro.props;
 const otherLocale = OG_LOCALE[lang === 'uk' ? 'ru' : 'uk'];
 ---
 
@@ -27,15 +37,13 @@ const otherLocale = OG_LOCALE[lang === 'uk' ? 'ru' : 'uk'];
 <meta name="description" content={description} />
 <link rel="canonical" href={absUrl(canonical)} />
 {noindex && <meta name="robots" content="noindex, follow" />}
-{
-  alternates && !noindex && (
-    <>
-      <link rel="alternate" hreflang="uk" href={absUrl(alternates.uk)} />
-      <link rel="alternate" hreflang="ru" href={absUrl(alternates.ru)} />
-      <link rel="alternate" hreflang="x-default" href={absUrl(alternates.uk)} />
-    </>
-  )
-}
+{alternates && !noindex && (
+  <>
+    <link rel="alternate" hreflang="uk" href={absUrl(alternates.uk)} />
+    <link rel="alternate" hreflang="ru" href={absUrl(alternates.ru)} />
+    <link rel="alternate" hreflang="x-default" href={absUrl(alternates.uk)} />
+  </>
+)}
 
 <meta property="og:type" content={ogType} />
 <meta property="og:site_name" content="Ресурс Кабель" />
@@ -51,4 +59,6 @@ const otherLocale = OG_LOCALE[lang === 'uk' ? 'ru' : 'uk'];
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={ogImage} />
 
-{jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
+{jsonLd.map((data) => (
+  <script type="application/ld+json" set:html={JSON.stringify(data)} />
+))}

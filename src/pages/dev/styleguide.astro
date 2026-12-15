@@ -1,0 +1,264 @@
+---
+/**
+ * /dev/styleguide — токени й усі компоненти на реальному контенті.
+ * Службова: noindex, без hreflang, виключена з sitemap і закрита в robots.txt.
+ */
+import Base from '~/layouts/Base.astro';
+import Hero from '~/components/Hero.astro';
+import SectionHead from '~/components/SectionHead.astro';
+import ServiceCard from '~/components/ServiceCard.astro';
+import PriceTable from '~/components/PriceTable.astro';
+import ProductCard from '~/components/ProductCard.astro';
+import Faq from '~/components/Faq.astro';
+import Steps from '~/components/Steps.astro';
+import Stats from '~/components/Stats.astro';
+import Gallery from '~/components/Gallery.astro';
+import CtaBlock from '~/components/CtaBlock.astro';
+import AdvantagesBar from '~/components/AdvantagesBar.astro';
+import Breadcrumbs from '~/components/Breadcrumbs.astro';
+import CableLines from '~/components/CableLines.astro';
+import LeadForm from '~/components/LeadForm.astro';
+import MapEmbed from '~/components/MapEmbed.astro';
+import Logo from '~/components/Logo.astro';
+import { Icon } from 'astro-icon/components';
+import {
+  getFaqs,
+  getPage,
+  getProducts,
+  getServices,
+  getSite,
+  servicePath,
+  shortText,
+  telegramHref,
+  viberHref,
+} from '~/lib/data';
+import { extractSections, allFaq } from '~/lib/extract';
+import { SERVICE_ICONS } from '~/lib/icons';
+import { useT } from '~/i18n/utils';
+
+const lang = 'uk' as const;
+const t = useT(lang);
+const site = await getSite();
+const services = await getServices();
+const products = await getProducts();
+const faqs = (await getFaqs()).slice(0, 4).map((f) => ({ q: f.i18n.uk.question, a: f.i18n.uk.answer }));
+const first = services[0]!;
+// Реальні секції головної для Steps/Stats/Advantages
+const homePage = await getPage('home');
+const sections = extractSections(homePage.body_html.uk, { lang });
+const stats = sections
+  .flatMap((s) => s.chips)
+  .filter((c) => /\d/.test(c))
+  .slice(0, 4);
+const process = sections.find((s) => s.items.length >= 4 && s.items.every((i) => i.num || i.title));
+const steps = (process?.items ?? []).slice(0, 4).map((i) => ({ title: i.title, text: i.text.join(' ') }));
+const advantages = sections.find((s) => s.chips.length >= 3)?.chips.slice(0, 4) ?? [];
+const faqFromHtml = allFaq(sections).slice(0, 2);
+
+const colors = [
+  ['graphite', '#121417', 'фон темних секцій'],
+  ['anthracite', '#1E2227', 'картки на темному'],
+  ['paper', '#F6F4F0', 'світлий фон'],
+  ['copper', '#C8743A', 'акцент, кнопки'],
+  ['copper-hover', '#B0602A', 'hover кнопок'],
+  ['copper-light', '#E9B48A', 'акцент на темному'],
+  ['copper-ink', '#9A4F1F', 'текст-акцент на світлому (AA)'],
+  ['steel', '#8A949E', 'другорядне на темному'],
+  ['steel-ink', '#5B636B', 'другорядне на світлому (AA)'],
+  ['success', '#2F9E6B', 'успіх'],
+];
+---
+
+<Base
+  lang={lang}
+  title="Стайлгайд — Ресурс Кабель"
+  description={t('dev.noindex')}
+  path="/dev/styleguide"
+  alternates={null}
+  noindex
+>
+  <Hero
+    lang={lang}
+    size="sm"
+    eyebrow={t('dev.noindex')}
+    title="Стайлгайд"
+    lead="Токени, типографіка й усі компоненти сайту на реальному контенті з content/."
+    crumbs={[
+      { name: t('nav.home'), href: '/' },
+      { name: 'Стайлгайд', href: '/dev/styleguide' },
+    ]}
+  />
+
+  <section class="section">
+    <div class="container-site space-y-16">
+      <div>
+        <SectionHead eyebrow="Токени" title="Кольори" />
+        <ul class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {colors.map(([name, hex, use]) => (
+            <li class="card overflow-hidden p-0">
+              <div class="h-20 border-b border-line-light" style={`background:${hex}`} />
+              <div class="p-3 text-sm">
+                <code class="font-semibold">--color-{name}</code>
+                <div class="tabular text-steel-ink">{hex}</div>
+                <div class="text-steel-ink">{use}</div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <SectionHead eyebrow="Шрифти" title="Типографіка" />
+        <div class="mt-8 space-y-4">
+          <p class="font-display text-5xl font-bold">Unbounded 700 — {site.name}</p>
+          <p class="font-display text-3xl font-semibold">Unbounded 600 — заголовок секції</p>
+          <p class="text-xl font-semibold">Onest 600 — підзаголовок</p>
+          <p class="text-lg font-medium">Onest 500 — акцентний текст</p>
+          <p class="max-w-prose text-base">
+            Onest 400 — {shortText(first.i18n.uk.description).slice(0, 220)}
+          </p>
+          <p class="tabular text-2xl font-semibold">0123456789 · 80–200 грн/кг</p>
+        </div>
+      </div>
+
+      <div>
+        <SectionHead eyebrow="Компоненти" title="Кнопки й посилання" />
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <button class="btn btn-primary" type="button">
+            Primary
+          </button>
+          <button class="btn btn-primary btn-lg" type="button">
+            Primary lg
+          </button>
+          <button class="btn btn-outline on-light" type="button">
+            Outline
+          </button>
+          <button class="btn btn-dark" type="button">
+            Dark
+          </button>
+          <button class="btn btn-ghost" type="button">
+            Ghost
+          </button>
+          <button class="btn btn-primary btn-sm" type="button">
+            Small
+          </button>
+          <button class="btn btn-primary" type="button" disabled>
+            Disabled
+          </button>
+          <a class="btn btn-telegram" href={telegramHref(site.socials.telegram)}>
+            <Icon name="lucide:send" class="size-5" /> Telegram
+          </a>
+          <a class="btn btn-viber" href={viberHref(site.socials.viber)}>
+            <Icon name="lucide:phone" class="size-5" /> Viber
+          </a>
+          <a class="link" href="/price">
+            Текстове посилання
+          </a>
+        </div>
+        <div class="mt-6 flex flex-wrap items-center gap-6">
+          <Logo lang={lang} />
+          <span class="eyebrow">Eyebrow</span>
+        </div>
+      </div>
+
+      <div>
+        <SectionHead eyebrow="Навігація" title="Хлібні крихти" />
+        <Breadcrumbs
+          lang={lang}
+          class="mt-6"
+          items={[
+            { name: t('nav.home'), href: '/' },
+            { name: first.i18n.uk.name, href: servicePath(first.slug, lang) },
+          ]}
+        />
+      </div>
+
+      <div>
+        <SectionHead eyebrow="Картки" title="Послуги" />
+        <div class="mt-8 grid gap-6 md:grid-cols-3">
+          {services.slice(0, 3).map((s) => (
+            <ServiceCard
+              href={servicePath(s.slug, lang)}
+              title={s.i18n.uk.name}
+              text={shortText(s.i18n.uk.short_description || s.i18n.uk.description).slice(0, 120)}
+              icon={SERVICE_ICONS[s.slug]}
+              more={t('cta.more')}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <SectionHead eyebrow="Ціни" title="Таблиця прайсу" />
+        <div class="mt-8">
+          <PriceTable lang={lang} caption={first.i18n.uk.name} rows={first.prices.slice(0, 5)} showCaption />
+        </div>
+      </div>
+
+      <div>
+        <SectionHead eyebrow="Каталог" title="Картки обладнання" />
+        <div class="mt-8 grid gap-6 md:grid-cols-3">
+          {products.slice(0, 3).map((p) => (
+            <ProductCard lang={lang} product={p} />
+          ))}
+        </div>
+      </div>
+
+      {products[0] && (
+        <div>
+          <SectionHead eyebrow="Товар" title="Галерея з лайтбоксом" />
+          <div class="mt-8 max-w-3xl">
+            <Gallery
+              lang={lang}
+              images={[products[0].image, ...products[0].gallery].slice(0, 4)}
+              alt={products[0].i18n.uk.name}
+            />
+          </div>
+        </div>
+      )}
+
+      <div>
+        <SectionHead eyebrow="Секції" title="Переваги, кроки, факти" />
+        <div class="mt-8 space-y-10">
+          {advantages.length > 0 && <AdvantagesBar items={advantages} />}
+          {steps.length > 0 && <Steps steps={steps} />}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CableLines />
+
+  <section class="section bg-graphite text-paper">
+    <div class="container-site space-y-12">
+      <SectionHead eyebrow="Темна секція" title="Факти та FAQ" dark />
+      {stats.length > 0 && <Stats items={stats} dark />}
+      <Faq items={[...faqs, ...faqFromHtml]} dark columns={2} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-site grid gap-10 lg:grid-cols-2">
+      <div>
+        <SectionHead eyebrow="Форма" title="Оцінка за фото (світла)" />
+        <div class="mt-8">
+          <LeadForm lang={lang} uid="sg-light" material={first.slug} />
+        </div>
+      </div>
+      <div>
+        <SectionHead eyebrow="Карта" title="Карта після згоди на cookie" />
+        <div class="mt-8">
+          <MapEmbed lang={lang} address={site.address.uk.address_1} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBlock
+    lang={lang}
+    uid="sg-cta"
+    title="CTA-блок із формою"
+    text="Темний варіант форми всередині CTA."
+    id="sg-cta"
+  />
+</Base>

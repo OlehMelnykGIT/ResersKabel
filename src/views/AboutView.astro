@@ -31,7 +31,13 @@ const description = await descriptionFor('page:about', lang, text.description);
 let tone = 0;
 ---
 
-<Base lang={lang} title={withBrand(text.title)} description={description} path="/about" jsonLd={[breadcrumbList(crumbs.map((c) => ({ name: c.name, path: c.href })))]}>
+<Base
+  lang={lang}
+  title={withBrand(text.title)}
+  description={description}
+  path="/about"
+  jsonLd={[breadcrumbList(crumbs.map((c) => ({ name: c.name, path: c.href })))]}
+>
   <Hero
     lang={lang}
     title={text.h1}
@@ -42,22 +48,18 @@ let tone = 0;
     crumbs={crumbs}
   />
 
-  {
-    intro.chips.length > 0 && (
-      <section class="dark bg-anthracite py-12 text-white lg:py-16">
-        <div class="container-site">
-          <Stats items={intro.chips} />
-        </div>
-      </section>
-    )
-  }
+  {intro.chips.length > 0 && (
+    <section class="dark bg-anthracite py-12 text-white lg:py-16">
+      <div class="container-site">
+        <Stats items={intro.chips} />
+      </div>
+    </section>
+  )}
 
-  {
-    body.map((s) => {
-      tone++;
-      return <ContentSection lang={lang} section={s} tone={tone % 2 ? 'paper' : 'white'} />;
-    })
-  }
+  {body.map((s) => {
+    tone++;
+    return <ContentSection lang={lang} section={s} tone={tone % 2 ? 'paper' : 'white'} />;
+  })}
 
   <CtaBlock
     lang={lang}

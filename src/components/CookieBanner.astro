@@ -21,31 +21,57 @@ const t = useT(lang);
   data-ga-id={gaId}
   hidden
 >
-  <h2 id="cookie-title" class="text-lg">{t('cookie.title')}</h2>
+  <h2 id="cookie-title" class="text-lg">
+    {t('cookie.title')}
+  </h2>
   <p class="mt-2 text-sm text-white/75">
     {t('cookie.text')}
-    <a class="link" href={localizePath('/cookies-terms', lang)}>{t('cookie.policy')}</a>
+    <a class="link" href={localizePath('/cookies-terms', lang)}>
+      {t('cookie.policy')}
+    </a>
   </p>
   <fieldset class="mt-4 grid gap-3 border-t border-white/10 pt-4" data-cookie-prefs hidden>
     <legend class="sr-only">{t('cookie.customize')}</legend>
     <label class="flex items-start gap-3">
       <input type="checkbox" checked disabled class="mt-1 size-5 accent-copper" />
-      <span><span class="font-semibold">{t('cookie.catNecessary')}</span><span class="block text-sm text-white/65">{t('cookie.catNecessaryText')}</span></span>
+      <span>
+        <span class="font-semibold">{t('cookie.catNecessary')}</span>
+        <span class="block text-sm text-white/65">{t('cookie.catNecessaryText')}</span>
+      </span>
     </label>
     <label class="flex cursor-pointer items-start gap-3">
       <input type="checkbox" name="analytics" class="mt-1 size-5 accent-copper" />
-      <span><span class="font-semibold">{t('cookie.catAnalytics')}</span><span class="block text-sm text-white/65">{t('cookie.catAnalyticsText')}</span></span>
+      <span>
+        <span class="font-semibold">{t('cookie.catAnalytics')}</span>
+        <span class="block text-sm text-white/65">{t('cookie.catAnalyticsText')}</span>
+      </span>
     </label>
     <label class="flex cursor-pointer items-start gap-3">
       <input type="checkbox" name="maps" class="mt-1 size-5 accent-copper" />
-      <span><span class="font-semibold">{t('cookie.catMaps')}</span><span class="block text-sm text-white/65">{t('cookie.catMapsText')}</span></span>
+      <span>
+        <span class="font-semibold">{t('cookie.catMaps')}</span>
+        <span class="block text-sm text-white/65">{t('cookie.catMapsText')}</span>
+      </span>
     </label>
   </fieldset>
   <div class="mt-4 flex flex-wrap gap-2">
-    <button type="button" class="btn btn-primary btn-sm" data-consent="all">{t('cookie.acceptAll')}</button>
-    <button type="button" class="btn btn-outline btn-sm" data-consent="necessary">{t('cookie.necessary')}</button>
-    <button type="button" class="btn btn-ghost btn-sm underline underline-offset-4" data-consent="customize" aria-expanded="false">{t('cookie.customize')}</button>
-    <button type="button" class="btn btn-primary btn-sm" data-consent="save" hidden>{t('cookie.save')}</button>
+    <button type="button" class="btn btn-primary btn-sm" data-consent="all">
+      {t('cookie.acceptAll')}
+    </button>
+    <button type="button" class="btn btn-outline btn-sm" data-consent="necessary">
+      {t('cookie.necessary')}
+    </button>
+    <button
+      type="button"
+      class="btn btn-ghost btn-sm underline underline-offset-4"
+      data-consent="customize"
+      aria-expanded="false"
+    >
+      {t('cookie.customize')}
+    </button>
+    <button type="button" class="btn btn-primary btn-sm" data-consent="save" hidden>
+      {t('cookie.save')}
+    </button>
   </div>
 </section>
 
