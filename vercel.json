@@ -524,6 +524,13 @@
       }
     },
     {
+      "src": "^/(ru/)?products/(?!(?:mokryy-separator-mm-s3000-1000xlr|mashina-dlya-pererabotki-avtomobilnyh-provodov-v-x20-200-300-kgch|v-c06-mashina-dlya-granulirovaniya-medi-80-120-kgch|vc-100-hranulyator-dlya-midnoho-drotu-100-180-khhod|mashyna-dlya-vidkleyuvannya-ta-zachystky-kabeliv-en120-p2|mashyna-dlya-zachystky-kabeliv-stryper-en21|mashyna-dlya-lushhennya-kabelyu-koroochysnyk-en23|mashyna-dlya-vidkleyuvannya-ta-zachystky-kabeliv-en120m)/?$)[^/.]+/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/$1categories/recycle-cable-equipment"
+      }
+    },
+    {
       "src": "^/(?!ru/$)(.+)/$",
       "status": 301,
       "headers": {
@@ -537,13 +544,6 @@
       "src": "^/(.+)$",
       "dest": "/$1.html",
       "check": true
-    },
-    {
-      "src": "^/(ru/)?products/[^/.]+/?$",
-      "status": 301,
-      "headers": {
-        "Location": "/$1categories/recycle-cable-equipment"
-      }
     },
     {
       "src": "^/ru/.*$",

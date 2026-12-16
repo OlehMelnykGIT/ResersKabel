@@ -13,7 +13,18 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildRedirects, UNKNOWN_PRODUCT_FALLBACK } from './redirects';
 
-const FILE = join(import.meta.dirname, '..', 'vercel.json');
+const ROOT = join(import.meta.dirname, '..');
+const FILE = join(ROOT, 'vercel.json');
+
+/** Опубліковані товари: fallback «невідомий товар → каталог» їх не чіпає. */
+const published = (
+  JSON.parse(readFileSync(join(ROOT, 'content/products.json'), 'utf8')) as {
+    slug: string;
+    is_published: boolean;
+  }[]
+)
+  .filter((p) => p.is_published)
+  .map((p) => p.slug);
 
 /** Шаблон із redirects.ts (`^categories/…`) → шлях Vercel (`^/categories/…`) */
 const src = (pattern: string) => `^/${pattern.replace(/^\^/, '')}`;
@@ -57,6 +68,10 @@ const routes = [
   // 301-редіректи старого сайту
   ...buildRedirects().map((r) => redirect(src(r.pattern), r.target)),
 
+  // Інші неіснуючі товари → каталог обладнання. На Vercel немає умови «файлу немає»,
+  // тож наявні сторінки товарів виключаємо явно (той самий результат, що й у .htaccess).
+  redirect(`^/(ru/)?products/(?!(?:${published.join('|')})/?$)[^/.]+/?$`, UNKNOWN_PRODUCT_FALLBACK.target),
+
   // Слеш у кінці → без слеша (крім /ru/)
   redirect('^/(?!ru/$)(.+)/$', '/$1'),
 
@@ -64,8 +79,6 @@ const routes = [
 
   // Нижче — лише якщо файлу немає. Чисті URL: /price → price.html
   { src: '^/(.+)$', dest: '/$1.html', check: true },
-  // Інші неіснуючі товари → каталог обладнання
-  redirect(src(UNKNOWN_PRODUCT_FALLBACK.pattern), UNKNOWN_PRODUCT_FALLBACK.target),
   // 404
   { src: '^/ru/.*$', status: 404, dest: '/ru/404.html' },
   { src: '^/.*$', status: 404, dest: '/404.html' },
