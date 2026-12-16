@@ -26,14 +26,15 @@ import {
   getPage,
   getProducts,
   getServices,
-  getSite,
   servicePath,
   shortText,
 } from '~/lib/data';
 import { type ExSection, extractSections, isCtaSection, sentenceCase } from '~/lib/extract';
-import { formatDate, formatPrice } from '~/lib/price';
+import { formatPrice } from '~/lib/price';
+import { homePrices } from '~/lib/prices';
+import PricesUpdated from '~/components/PricesUpdated.astro';
 import { SERVICE_ICONS } from '~/lib/icons';
-import { HOME_PRODUCTS, POPULAR_PRICES } from '~/config';
+import { HOME_PRODUCTS } from '~/config';
 import { cleanMeta } from '~/lib/seo';
 import { plainText } from '~/lib/sanitize';
 
@@ -42,7 +43,6 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useT(lang);
-const site = await getSite();
 const page = await getPage('home');
 const text = page.i18n[lang];
 const hero = (await getHero('home'))!;
@@ -80,12 +80,10 @@ const cta = pick('CTA', isCtaSection);
 const howTo = buying.items.find((i) => i.list.length >= 3)!;
 const buyingRest = { ...buying, items: buying.items.filter((i) => i !== howTo) };
 
-// Міні-прайс: популярні позиції (див. src/config.ts)
-const popular = POPULAR_PRICES.map(([slug, idx]) => {
-  const s = services.find((x) => x.slug === slug);
-  const row = s?.prices[idx];
-  if (!s || !row) throw new Error(`POPULAR_PRICES: немає позиції ${slug}[${idx}]`);
-  return { service: s, row, price: formatPrice(row, lang) };
+// Міні-прайс: позиції з «на_головну = так» в аркуші «Прайс»
+const popular = homePrices().flatMap((row) => {
+  const service = services.find((x) => x.slug === row.group);
+  return service ? [{ service, row, price: formatPrice(row, lang) }] : [];
 });
 const homeProducts = HOME_PRODUCTS.map((slug) => products.find((p) => p.slug === slug)).filter(
   (p): p is NonNullable<typeof p> => Boolean(p),
@@ -174,9 +172,8 @@ const stepsFromList = howTo.list.map((line) => ({ title: line }));
           id="mini-price-title"
           dark
         />
-        <p class="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 font-semibold">
-          <Icon name="lucide:calendar" class="size-4 text-copper" aria-hidden="true" />
-          <span class="tabular">{t('common.pricesUpdated', { date: formatDate(site.pricesUpdatedAt) })}</span>
+        <p class="mt-5 inline-flex rounded-2xl border border-white/15 px-4 py-2 font-semibold">
+          <PricesUpdated lang={lang} theme="dark" />
         </p>
         <p class="mt-5 max-w-md text-white/70">
           {t('price.unitNote')} {t('price.negotiableNote')}
@@ -206,16 +203,16 @@ const stepsFromList = howTo.list.map((line) => ({ title: line }));
           </thead>
           <tbody class="divide-y divide-white/8">
             {popular.map(({ service, row, price }) => (
-              <tr class="transition-colors hover:bg-white/4">
+              <tr class="transition-colors hover:bg-white/4" data-price-id={row.id}>
                 <th scope="row" class="px-5 py-4 font-medium sm:px-6">
                   <a
                     href={servicePath(service.slug, lang)}
                     class="-my-2 inline-flex min-h-11 items-center underline-offset-4 hover:text-copper-light hover:underline"
                   >
-                    {row.i18n[lang].name}
+                    {row.name[lang]}
                   </a>
                 </th>
-                <td class="px-5 py-4 text-right whitespace-nowrap sm:px-6">
+                <td class="px-5 py-4 text-right whitespace-nowrap sm:px-6" data-price-cell="dark">
                   <span class="font-display font-semibold text-copper-light tabular">{price.value}</span>{' '}
                   <span class="text-sm text-steel">{price.unit}</span>
                 </td>

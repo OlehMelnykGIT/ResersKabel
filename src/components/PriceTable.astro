@@ -4,14 +4,15 @@
  */
 import type { Lang } from '~/i18n/utils';
 import { useT } from '~/i18n/utils';
-import { formatPrice, type PriceRowData } from '~/lib/price';
+import { formatPrice } from '~/lib/price';
+import type { PriceItem } from '~/lib/prices-schema';
 
 interface Props {
   lang: Lang;
   id?: string;
   caption: string;
   captionHref?: string;
-  rows: PriceRowData[];
+  rows: PriceItem[];
   /** Показувати caption візуально (на сторінці прайсу) чи лише для скрінрідерів */
   showCaption?: boolean;
   stickyTop?: string;
@@ -62,17 +63,18 @@ const t = useT(lang);
     <tbody class="divide-y divide-graphite/8">
       {rows.map((r) => {
         const p = formatPrice(r, lang);
-        const name = r.i18n[lang].name;
+        const name = r.name[lang];
         return (
           <tr
             class="transition-colors hover:bg-paper"
             data-price-row
+            data-price-id={r.id}
             data-name={name.toLocaleLowerCase(lang)}
           >
             <th scope="row" class="px-5 py-3.5 font-medium text-graphite sm:px-6">
               {name}
             </th>
-            <td class="px-5 py-3.5 text-right whitespace-nowrap sm:px-6">
+            <td class="px-5 py-3.5 text-right whitespace-nowrap sm:px-6" data-price-cell>
               {p.isNumeric ? (
                 <>
                   <span class="font-semibold text-graphite tabular">{p.value}</span>{' '}

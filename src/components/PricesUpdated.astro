@@ -1,0 +1,53 @@
+---
+/**
+ * «Ціни оновлено: 23.11.2026» + попередження, якщо ціни старші за 14 днів.
+ * Дату й попередження оновлює в браузері src/scripts/prices-live.ts
+ * (свіжий прайс з Google Таблиці, поточна дата).
+ */
+import { Icon } from 'astro-icon/components';
+import type { Lang } from '~/i18n/utils';
+import { useT } from '~/i18n/utils';
+import { formatDate } from '~/lib/price';
+import { pricesStaleAtBuild, pricesUpdatedAt } from '~/lib/prices';
+
+interface Props {
+  lang: Lang;
+  /** light — на світлому тлі, dark — на темному */
+  theme?: 'light' | 'dark';
+  class?: string;
+  /** Без іконки календаря (компактні місця) */
+  compact?: boolean;
+}
+const { lang, theme = 'light', class: cls, compact = false } = Astro.props;
+const t = useT(lang);
+const label = t('common.pricesUpdated', { date: '{date}' });
+---
+
+<span class:list={['inline-flex flex-col gap-1', cls]} data-prices-updated={pricesUpdatedAt}>
+  <span class="inline-flex items-center gap-2">
+    {!compact && (
+      <Icon
+        name="lucide:calendar"
+        class:list={['size-4 shrink-0', theme === 'dark' ? 'text-copper-light' : 'text-copper-ink']}
+        aria-hidden="true"
+      />
+    )}
+    <span class="tabular" data-prices-date data-label={label}>
+      {label.replace('{date}', formatDate(pricesUpdatedAt))}
+    </span>
+  </span>
+  <span
+    class:list={[
+      'text-sm font-semibold',
+      theme === 'dark' ? 'text-copper-light' : 'text-copper-ink',
+      !pricesStaleAtBuild && 'hidden',
+    ]}
+    data-prices-stale
+  >
+    {t('price.stale')}
+  </span>
+</span>
+
+<script>
+  import '~/scripts/prices-live';
+</script>

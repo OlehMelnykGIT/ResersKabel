@@ -345,6 +345,16 @@ test('прайс: читання аркуша, кеш, дата, позначк�
   assert.ok(sh.get(1, 15) instanceof Date);
   assert.equal(env.cache.get('prices'), undefined);
   assert.ok(env.propStore.get('PRICES_DIRTY'));
+  // Дата текстом (після імпорту CSV) → ISO
+  sh.set(1, 15, '23.11.2026');
+  assert.equal(env.ctx.readPrices_().updatedAt, '2026-11-23');
+  sh.set(1, 15, new Date());
+  env.ctx.deployIfDirty();
+  assert.ok(
+    !env.fetches.some((f) => f.url === 'https://hook.test/deploy'),
+    'debounce: щойно редагували — ще не збираємо',
+  );
+  env.propStore.set('PRICES_DIRTY', String(Date.now() - 16 * 60 * 1000));
   env.ctx.deployIfDirty();
   assert.ok(env.fetches.some((f) => f.url === 'https://hook.test/deploy'));
   assert.equal(env.propStore.get('PRICES_DIRTY'), undefined);

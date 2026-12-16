@@ -1,0 +1,1284 @@
+{
+  "_comment": "Прайс. Джерело — аркуш «Прайс» Google Таблиці; цей файл оновлює scripts/sync-prices.ts під час збірки. Якщо таблиця недоступна, сайт збирається з цього файлу. Вручну редагуйте лише коли таблиця ще не підключена.",
+  "updatedAt": "2026-11-23",
+  "items": [
+    {
+      "id": "cable-01",
+      "group": "pryiom-kabeliu",
+      "name": {
+        "uk": "Мідний кабель в ізоляції",
+        "ru": "Медный кабель"
+      },
+      "price": null,
+      "price_from": 80,
+      "price_to": 200,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 1,
+      "visible": true,
+      "home": true
+    },
+    {
+      "id": "cable-02",
+      "group": "pryiom-kabeliu",
+      "name": {
+        "uk": "Автомобільна проводка",
+        "ru": "Автомобильная проводка"
+      },
+      "price": null,
+      "price_from": 190,
+      "price_to": 270,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 2,
+      "visible": true,
+      "home": true
+    },
+    {
+      "id": "cable-03",
+      "group": "pryiom-kabeliu",
+      "name": {
+        "uk": "Броньований мідний кабель",
+        "ru": "Бронированный медный кабель"
+      },
+      "price": null,
+      "price_from": 100,
+      "price_to": 190,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 3,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "cable-04",
+      "group": "pryiom-kabeliu",
+      "name": {
+        "uk": "Кабель з малим вмістом міді",
+        "ru": "Кабель с низким содержанием меди"
+      },
+      "price": null,
+      "price_from": 50,
+      "price_to": 100,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 4,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "cable-05",
+      "group": "pryiom-kabeliu",
+      "name": {
+        "uk": "Зварювальний",
+        "ru": "Сварочный кабель"
+      },
+      "price": null,
+      "price_from": 150,
+      "price_to": 300,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 5,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "cable-06",
+      "group": "pryiom-kabeliu",
+      "name": {
+        "uk": "Побутовий кабель",
+        "ru": "Бытовой кабель"
+      },
+      "price": null,
+      "price_from": 100,
+      "price_to": 200,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 6,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "cable-07",
+      "group": "pryiom-kabeliu",
+      "name": {
+        "uk": "Телефонний кабель",
+        "ru": "Телефонный кабель"
+      },
+      "price": null,
+      "price_from": 70,
+      "price_to": 150,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 7,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "cable-08",
+      "group": "pryiom-kabeliu",
+      "name": {
+        "uk": "Товстий алюмінієвий кабель",
+        "ru": "Силовой алюминиевый кабель"
+      },
+      "price": null,
+      "price_from": 20,
+      "price_to": 50,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 8,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "cable-09",
+      "group": "pryiom-kabeliu",
+      "name": {
+        "uk": "Одножильний алюмінієвий кабель",
+        "ru": "Алюминиевый кабель"
+      },
+      "price": null,
+      "price_from": 30,
+      "price_to": 80,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 9,
+      "visible": true,
+      "home": true
+    },
+    {
+      "id": "cable-10",
+      "group": "pryiom-kabeliu",
+      "name": {
+        "uk": "Багатожильний алюмінієвий кабель",
+        "ru": "Многожильный алюминиевый кабель"
+      },
+      "price": null,
+      "price_from": 20,
+      "price_to": 50,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 10,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "cable-11",
+      "group": "pryiom-kabeliu",
+      "name": {
+        "uk": "Силовий алюмінієвий кабель",
+        "ru": "Малый алюминиевый кабель"
+      },
+      "price": null,
+      "price_from": 20,
+      "price_to": 30,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 11,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "cable-12",
+      "group": "pryiom-kabeliu",
+      "name": {
+        "uk": "Кабель АВВГ",
+        "ru": "Кабель АВВГ"
+      },
+      "price": null,
+      "price_from": 30,
+      "price_to": 70,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 12,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "cable-13",
+      "group": "pryiom-kabeliu",
+      "name": {
+        "uk": "Кабель АВБбШв",
+        "ru": "Кабель АВБбШв"
+      },
+      "price": null,
+      "price_from": 25,
+      "price_to": 70,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 13,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "cable-14",
+      "group": "pryiom-kabeliu",
+      "name": {
+        "uk": "Провід СІП",
+        "ru": "Провод СИП"
+      },
+      "price": null,
+      "price_from": 30,
+      "price_to": 100,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 14,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "cable-15",
+      "group": "pryiom-kabeliu",
+      "name": {
+        "uk": "Броньований алюмінієвий кабель",
+        "ru": "Бронированный алюминиевый кабель"
+      },
+      "price": null,
+      "price_from": 20,
+      "price_to": 45,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 15,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "cable-16",
+      "group": "pryiom-kabeliu",
+      "name": {
+        "uk": "Посріблені проводи",
+        "ru": "Посеребренные провода"
+      },
+      "price": null,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 16,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "trans-01",
+      "group": "pryiom-transformatoriv",
+      "name": {
+        "uk": "Трансформатор мідний сухий",
+        "ru": "Трансформатор медный сухой"
+      },
+      "price": null,
+      "price_from": 65,
+      "price_to": 70,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 1,
+      "visible": true,
+      "home": true
+    },
+    {
+      "id": "trans-02",
+      "group": "pryiom-transformatoriv",
+      "name": {
+        "uk": "Трансформатор мідний масляний",
+        "ru": "Трансформатор медный масляный"
+      },
+      "price": null,
+      "price_from": 50,
+      "price_to": 55,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 2,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "trans-03",
+      "group": "pryiom-transformatoriv",
+      "name": {
+        "uk": "Трансформатор алюмінієвий сухий",
+        "ru": "Трансформатор алюминиевый сухой"
+      },
+      "price": null,
+      "price_from": 30,
+      "price_to": 35,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 3,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "trans-04",
+      "group": "pryiom-transformatoriv",
+      "name": {
+        "uk": "Трансформатор алюмінієвий масляний",
+        "ru": "Трансформатор алюминиевый масляный"
+      },
+      "price": null,
+      "price_from": 25,
+      "price_to": 30,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 4,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "trans-05",
+      "group": "pryiom-transformatoriv",
+      "name": {
+        "uk": "Силовий трансформатор мідний",
+        "ru": "Силовой трансформатор медный"
+      },
+      "price": null,
+      "price_from": 50,
+      "price_to": 70,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 5,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "trans-06",
+      "group": "pryiom-transformatoriv",
+      "name": {
+        "uk": "Промисловий трансформатор",
+        "ru": "Промышленный трансформатор"
+      },
+      "price": null,
+      "price_from": 40,
+      "price_to": 70,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 6,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "trans-07",
+      "group": "pryiom-transformatoriv",
+      "name": {
+        "uk": "Високовольтний трансформатор",
+        "ru": "Высоковольтный трансформатор"
+      },
+      "price": null,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "За аналізом",
+        "ru": "По анализу"
+      },
+      "sort": 7,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "trans-08",
+      "group": "pryiom-transformatoriv",
+      "name": {
+        "uk": "Низьковольтний трансформатор",
+        "ru": "Низковольтный трансформатор"
+      },
+      "price": null,
+      "price_from": 40,
+      "price_to": 70,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 8,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "trans-09",
+      "group": "pryiom-transformatoriv",
+      "name": {
+        "uk": "Зварювальний трансформатор",
+        "ru": "Сварочный трансформатор"
+      },
+      "price": null,
+      "price_from": 35,
+      "price_to": 65,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 9,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "trans-10",
+      "group": "pryiom-transformatoriv",
+      "name": {
+        "uk": "Малий трансформатор",
+        "ru": "Малый трансформатор"
+      },
+      "price": null,
+      "price_from": 30,
+      "price_to": 60,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 10,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "trans-11",
+      "group": "pryiom-transformatoriv",
+      "name": {
+        "uk": "Трансформатор без корпусу",
+        "ru": "Трансформатор без корпуса"
+      },
+      "price": null,
+      "price_from": 60,
+      "price_to": 100,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 11,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "trans-12",
+      "group": "pryiom-transformatoriv",
+      "name": {
+        "uk": "Мідна обмотка трансформатора",
+        "ru": "Медная обмотка трансформатора"
+      },
+      "price": null,
+      "price_from": 325,
+      "price_to": 350,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 12,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "trans-13",
+      "group": "pryiom-transformatoriv",
+      "name": {
+        "uk": "Алюмінієва обмотка трансформатора",
+        "ru": "Алюминиевая обмотка трансформатора"
+      },
+      "price": null,
+      "price_from": 90,
+      "price_to": 125,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 13,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-01",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Електродвигун з мідною обмоткою",
+        "ru": "Электродвигатель с медной обмоткой"
+      },
+      "price": null,
+      "price_from": 35,
+      "price_to": 45,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 1,
+      "visible": true,
+      "home": true
+    },
+    {
+      "id": "motor-02",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Електродвигун з алюмінієвою обмоткою",
+        "ru": "Электродвигатель с алюминиевой обмоткой"
+      },
+      "price": null,
+      "price_from": 20,
+      "price_to": 25,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 2,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-03",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Промислові електродвигуни мідні",
+        "ru": "Промышленные электродвигатели медные"
+      },
+      "price": null,
+      "price_from": 35,
+      "price_to": 45,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 3,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-04",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Великогабаритні електродвигуни",
+        "ru": "Крупногабаритные электродвигатели"
+      },
+      "price": null,
+      "price_from": 30,
+      "price_to": 40,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 4,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-05",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Малогабаритні електродвигуни",
+        "ru": "Малогабаритные электродвигатели"
+      },
+      "price": null,
+      "price_from": 25,
+      "price_to": 35,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 5,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-06",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Трифазні електродвигуни",
+        "ru": "Трехфазные электродвигатели"
+      },
+      "price": null,
+      "price_from": 35,
+      "price_to": 40,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 6,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-07",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Однофазні електродвигуни",
+        "ru": "Однофазные электродвигатели"
+      },
+      "price": null,
+      "price_from": 30,
+      "price_to": 40,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 7,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-08",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Асинхронні електродвигуни",
+        "ru": "Асинхронные электродвигатели"
+      },
+      "price": null,
+      "price_from": 35,
+      "price_to": 40,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 8,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-09",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Двигуни постійного струму",
+        "ru": "Двигатели постоянного тока"
+      },
+      "price": null,
+      "price_from": 35,
+      "price_to": 50,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 9,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-10",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Двигуни від насосів",
+        "ru": "Двигатели от насосов"
+      },
+      "price": null,
+      "price_from": 25,
+      "price_to": 40,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 10,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-11",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Двигуни від компресорів",
+        "ru": "Двигатели от компрессоров"
+      },
+      "price": null,
+      "price_from": 25,
+      "price_to": 40,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 11,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-12",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Двигуни від вентиляції",
+        "ru": "Двигатели от вентиляции"
+      },
+      "price": null,
+      "price_from": 25,
+      "price_to": 45,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 12,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-13",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Двигуни від верстатів",
+        "ru": "Двигатели от станков"
+      },
+      "price": null,
+      "price_from": 35,
+      "price_to": 45,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 13,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-14",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Двигуни від побутової техніки",
+        "ru": "Двигатели от бытовой техники"
+      },
+      "price": null,
+      "price_from": 15,
+      "price_to": 30,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 14,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-15",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Електродвигуни з редуктором",
+        "ru": "Электродвигатели с редуктором"
+      },
+      "price": null,
+      "price_from": 20,
+      "price_to": 35,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 15,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-16",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Мотор-редуктори",
+        "ru": "Мотор-редукторы"
+      },
+      "price": null,
+      "price_from": 20,
+      "price_to": 35,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 16,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-17",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Статор з мідною обмоткою",
+        "ru": "Статор с медной обмоткой"
+      },
+      "price": null,
+      "price_from": 50,
+      "price_to": 100,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 17,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-18",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Статор з алюмінієвою обмоткою",
+        "ru": "Статор с алюминиевой обмоткой"
+      },
+      "price": null,
+      "price_from": 20,
+      "price_to": 40,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 18,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-19",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Мідна обмотка електродвигуна",
+        "ru": "Медная обмотка электродвигателя"
+      },
+      "price": null,
+      "price_from": 325,
+      "price_to": 350,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 19,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-20",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Ротор електродвигуна",
+        "ru": "Ротор электродвигателя"
+      },
+      "price": null,
+      "price_from": 10,
+      "price_to": 20,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 20,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-21",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Якір електродвигуна",
+        "ru": "Якорь электродвигателя"
+      },
+      "price": null,
+      "price_from": 30,
+      "price_to": 60,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 21,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "motor-22",
+      "group": "pryiom-elektrodvyhuniv",
+      "name": {
+        "uk": "Електродвигун розібраний",
+        "ru": "Электродвигатель разобранный"
+      },
+      "price": null,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "За складом",
+        "ru": "По составу"
+      },
+      "sort": 22,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "metal-01",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "Мідь 1",
+        "ru": "Медь 1"
+      },
+      "price": 500,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 1,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "metal-02",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "Мідь",
+        "ru": "Медь"
+      },
+      "price": 465,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 2,
+      "visible": true,
+      "home": true
+    },
+    {
+      "id": "metal-03",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "Мідь фосфориста",
+        "ru": "Медь фосфористая"
+      },
+      "price": 645,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 3,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "metal-04",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "Стружка мідна",
+        "ru": "Медная стружка"
+      },
+      "price": 419,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 4,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "metal-05",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "Латунь",
+        "ru": "Латунь"
+      },
+      "price": 317,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 5,
+      "visible": true,
+      "home": true
+    },
+    {
+      "id": "metal-06",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "Стружка латунна, бронзова",
+        "ru": "Стружка латунная, бронзовая"
+      },
+      "price": 310,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 6,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "metal-07",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "Радіатори мідно-латунні",
+        "ru": "Радиаторы медно-латунные"
+      },
+      "price": 317,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 7,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "metal-08",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "МН трубка",
+        "ru": "МН трубка"
+      },
+      "price": 245,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 8,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "metal-09",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "МНЖ трубка",
+        "ru": "МНЖ трубка"
+      },
+      "price": 245,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 9,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "metal-10",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "БрАЖ",
+        "ru": "БрАЖ"
+      },
+      "price": 325,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 10,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "metal-11",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "ОЦС",
+        "ru": "ОЦС"
+      },
+      "price": 347,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 11,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "metal-12",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "Алюміній побутовий",
+        "ru": "Алюминий бытовой"
+      },
+      "price": 72,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 12,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "metal-13",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "Алюміній харчовий",
+        "ru": "Алюминий пищевой"
+      },
+      "price": 122,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 13,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "metal-14",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "Алюміній електротехнічний провід",
+        "ru": "Алюминий электротехнический провод"
+      },
+      "price": 123,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 14,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "metal-15",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "Алюміній профіль",
+        "ru": "Алюминиевый профиль"
+      },
+      "price": 110,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 15,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "metal-16",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "Алюмінієві диски",
+        "ru": "Алюминиевые диски"
+      },
+      "price": 100,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 16,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "metal-17",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "Свинець кабельний",
+        "ru": "Свинец кабельный"
+      },
+      "price": 69,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 17,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "metal-18",
+      "group": "pryiom-kolorovykh-metaliv",
+      "name": {
+        "uk": "Свинець лиття",
+        "ru": "Свинец литьё"
+      },
+      "price": 67,
+      "price_from": null,
+      "price_to": null,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 18,
+      "visible": true,
+      "home": false
+    },
+    {
+      "id": "escrap-01",
+      "group": "pryiom-elektrotekhnichnoho-brukhtu",
+      "name": {
+        "uk": "Мідь електротехнічна",
+        "ru": "Медь электротехническая"
+      },
+      "price": null,
+      "price_from": 490,
+      "price_to": 530,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 1,
+      "visible": true,
+      "home": true
+    },
+    {
+      "id": "escrap-02",
+      "group": "pryiom-elektrotekhnichnoho-brukhtu",
+      "name": {
+        "uk": "Алюміній електротехнічний",
+        "ru": "Алюминий электротехнический"
+      },
+      "price": null,
+      "price_from": 120,
+      "price_to": 150,
+      "note": {
+        "uk": "",
+        "ru": ""
+      },
+      "sort": 2,
+      "visible": true,
+      "home": false
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+/**
+ * Прайс з Google Таблиці → content/prices.json (запускається перед кожною збіркою).
+ *
+ *   PUBLIC_GAS_URL?action=prices  →  перевірка (Zod)  →  content/prices.json
+ *
+ * Збірка НЕ падає: якщо URL не задано, таблиця недоступна чи дані зламані —
+ * попередження й збірка з наявного content/prices.json.
+ *
+ *   npx tsx scripts/sync-prices.ts            звичайний запуск
+ *   npx tsx scripts/sync-prices.ts --strict   помилка замість попередження (для ручної перевірки)
+ */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pricesSchema, type PricesData } from '../src/lib/prices-schema';
+
+const ROOT = resolve(import.meta.dirname, '..');
+const FILE = resolve(ROOT, 'content/prices.json');
+const strict = process.argv.includes('--strict');
+
+if (existsSync(resolve(ROOT, '.env'))) process.loadEnvFile(resolve(ROOT, '.env'));
+const GAS = (process.env.PUBLIC_GAS_URL ?? '').trim();
+
+const current = JSON.parse(readFileSync(FILE, 'utf8')) as PricesData;
+
+function fallback(reason: string): never {
+  const msg = `sync-prices: ${reason} — збираю з content/prices.json (ціни від ${current.updatedAt})`;
+  if (strict) {
+    console.error(`✘ ${msg}`);
+    process.exit(1);
+  }
+  console.warn(`⚠ ${msg}`);
+  process.exit(0);
+}
+
+if (!GAS) {
+  console.log(
+    `sync-prices: PUBLIC_GAS_URL не задано — ціни з content/prices.json (від ${current.updatedAt})`,
+  );
+  process.exit(0);
+}
+
+let body: unknown;
+try {
+  const url = `${GAS}${GAS.includes('?') ? '&' : '?'}action=prices`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(20_000), redirect: 'follow' });
+  if (!res.ok) fallback(`Apps Script відповів ${res.status}`);
+  body = await res.json();
+} catch (e) {
+  fallback(`не вдалося отримати прайс (${(e as Error).message})`);
+}
+
+const b = body as { ok?: boolean; error?: string; missing?: string[] };
+if (!b || b.ok !== true) {
+  fallback(
+    `таблиця повернула помилку: ${b?.error ?? 'невідома'}${b?.missing ? ` (немає колонок: ${b.missing.join(', ')})` : ''}`,
+  );
+}
+
+const { ok: _ok, ...rest } = body as Record<string, unknown>;
+void _ok;
+const parsed = pricesSchema.safeParse({ _comment: current._comment, ...rest });
+if (!parsed.success) {
+  fallback(
+    'дані з таблиці не пройшли перевірку:\n' +
+      parsed.error.issues
+        .slice(0, 15)
+        .map((i) => {
+          const [, n, ...path] = i.path;
+          const item = typeof n === 'number' ? (rest.items as { id?: string }[])[n] : undefined;
+          const where = item?.id
+            ? `позиція ${item.id}${path.length ? ` (${path.join('.')})` : ''}: `
+            : i.path.length
+              ? `${i.path.join('.')}: `
+              : '';
+          return `    ${where}${i.message}`;
+        })
+        .join('\n'),
+  );
+}
+
+// Групи мають збігатися зі slug послуг, інакше позиції нікуди вивести
+const services = JSON.parse(readFileSync(resolve(ROOT, 'content/services.json'), 'utf8')) as {
+  slug: string;
+}[];
+const known = new Set(services.map((s) => s.slug));
+const data = parsed.data;
+const unknown = data.items.filter((i) => !known.has(i.group));
+if (unknown.length) {
+  console.warn(
+    `⚠ sync-prices: невідома група у ${unknown.length} позиціях (${unknown
+      .slice(0, 5)
+      .map((i) => `${i.id}: «${i.group}»`)
+      .join(', ')}) — їх пропущено. Можливі групи: ${[...known].join(', ')}`,
+  );
+  data.items = data.items.filter((i) => known.has(i.group));
+}
+const empty = [...known].filter((g) => !data.items.some((i) => i.group === g && i.visible));
+if (empty.length) fallback(`немає жодної видимої позиції в групах: ${empty.join(', ')}`);
+
+const next = JSON.stringify(data, null, 2) + '\n';
+if (next === readFileSync(FILE, 'utf8')) {
+  console.log(`sync-prices: без змін (ціни від ${data.updatedAt}, позицій: ${data.items.length})`);
+} else {
+  writeFileSync(FILE, next);
+  console.log(
+    `✓ sync-prices: content/prices.json оновлено (ціни від ${data.updatedAt}, позицій: ${data.items.length})`,
+  );
+}

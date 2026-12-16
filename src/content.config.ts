@@ -53,8 +53,6 @@ const site = defineCollection({
         })
         .strict(),
       google_tag_id: z.string().regex(/^G-[A-Z0-9]+$/),
-      /** Дата останньої зміни цін (YYYY-MM-DD). Оновлюйте разом із цінами в services.json. */
-      pricesUpdatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     })
     .strict(),
 });
@@ -104,23 +102,6 @@ const heroes = defineCollection({
 });
 
 /* --------------------------------------------------------------- services */
-const priceText = z.object({ name: str.min(1), title: str, description: str, note: str }).strict();
-const priceRow = z
-  .object({
-    sort: z.number().int(),
-    price: z.number().positive().nullable(),
-    price_from: z.number().positive().nullable(),
-    price_to: z.number().positive().nullable(),
-    i18n: both(priceText),
-  })
-  .strict()
-  .refine((p) => p.price === null || (p.price_from === null && p.price_to === null), {
-    message: 'Позиція прайсу: або price, або price_from–price_to, не обидва',
-  })
-  .refine((p) => p.price_from === null || p.price_to === null || p.price_from <= p.price_to, {
-    message: 'Позиція прайсу: price_from більше за price_to',
-  });
-
 const itemText = z
   .object({
     name: str.min(1),
@@ -144,7 +125,6 @@ const services = defineCollection({
       image: legacyImage,
       i18n: both(itemText),
       body_html: both(html),
-      prices: z.array(priceRow).min(1),
     })
     .strict(),
 });

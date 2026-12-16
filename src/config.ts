@@ -25,18 +25,6 @@ export const SCHEDULE_SCHEMA_DAYS: Record<ScheduleDays, string[]> = {
 export const GAS_URL = (import.meta.env.PUBLIC_GAS_URL ?? '').trim();
 export const TURNSTILE_SITEKEY = (import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? '').trim();
 
-/** Позиції для міні-прайсу на головній: [slug послуги, індекс позиції в prices[]]. */
-export const POPULAR_PRICES: [string, number][] = [
-  ['pryiom-kabeliu', 0], // Мідний кабель в ізоляції
-  ['pryiom-kabeliu', 1], // Автомобільна проводка
-  ['pryiom-kabeliu', 8], // Одножильний алюмінієвий кабель
-  ['pryiom-kolorovykh-metaliv', 1], // Мідь
-  ['pryiom-kolorovykh-metaliv', 4], // Латунь
-  ['pryiom-transformatoriv', 0], // Трансформатор мідний сухий
-  ['pryiom-elektrodvyhuniv', 0], // Електродвигун з мідною обмоткою
-  ['pryiom-elektrotekhnichnoho-brukhtu', 0], // Мідь електротехнічна
-];
-
 /** Машини, що показуються на головній (slug). */
 export const HOME_PRODUCTS = [
   'vc-100-hranulyator-dlya-midnoho-drotu-100-180-khhod',

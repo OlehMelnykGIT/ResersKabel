@@ -10,9 +10,11 @@ import PriceTable from '~/components/PriceTable.astro';
 import CtaBlock from '~/components/CtaBlock.astro';
 import type { Lang } from '~/i18n/utils';
 import { localizePath, useT, type TKey } from '~/i18n/utils';
-import { descriptionFor, getHero, getPage, getServices, getSite, servicePath } from '~/lib/data';
+import { descriptionFor, getHero, getPage, getServices, servicePath } from '~/lib/data';
 import { extractSections, norm } from '~/lib/extract';
-import { formatDate, formatPrice } from '~/lib/price';
+import { formatPrice } from '~/lib/price';
+import { pricesFor } from '~/lib/prices';
+import PricesUpdated from '~/components/PricesUpdated.astro';
 import { breadcrumbList, offerCatalog } from '~/lib/schema';
 import { withBrand } from '~/lib/seo';
 import { plainText } from '~/lib/sanitize';
@@ -22,12 +24,10 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useT(lang);
-const site = await getSite();
 const page = await getPage('price');
 const text = page.i18n[lang];
 const hero = await getHero('price');
 const services = await getServices();
-const updated = formatDate(site.pricesUpdatedAt);
 
 // Тексти зі старої сторінки прайсу (без плейсхолдерів {current-date}/{price-list})
 const body = extractSections(page.body_html[lang], { lang });
@@ -46,7 +46,7 @@ const groups = services.map((s) => ({
   slug: s.slug,
   tab: t(`groups.${s.slug}` as TKey),
   name: s.i18n[lang].name,
-  rows: s.prices,
+  rows: pricesFor(s.slug),
 }));
 
 const jsonLd = [
@@ -60,7 +60,7 @@ const jsonLd = [
       items: g.rows.map((r) => {
         const p = formatPrice(r, lang);
         return {
-          name: r.i18n[lang].name,
+          name: r.name[lang],
           min: p.min,
           max: p.max,
           text: p.unit ? `${p.value} ${p.unit}` : p.value,
@@ -82,9 +82,8 @@ const description = await descriptionFor('page:price', lang, text.description);
     crumbs={crumbs}
     size="sm"
   >
-    <p class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-graphite/60 px-4 py-2 font-semibold text-white">
-      <Icon name="lucide:calendar" class="size-4 text-copper" aria-hidden="true" />
-      <span class="tabular">{t('common.pricesUpdated', { date: updated })}</span>
+    <p class="inline-flex rounded-2xl border border-white/20 bg-graphite/60 px-4 py-2 font-semibold text-white">
+      <PricesUpdated lang={lang} theme="dark" />
     </p>
   </Hero>
 

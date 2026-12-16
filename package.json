@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build && tsx scripts/prune-assets.ts && tsx scripts/build-vercel.ts --check && tsx scripts/check-urls.ts",
+    "build": "tsx scripts/sync-prices.ts && astro check && astro build && tsx scripts/prune-assets.ts && tsx scripts/build-vercel.ts --check && tsx scripts/check-urls.ts",
     "build:fast": "astro build && tsx scripts/prune-assets.ts",
     "preview": "astro preview",
     "check": "astro check",
@@ -18,12 +18,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:apache": "tsx scripts/build-htaccess.ts && bash scripts/test-apache.sh",
-    "build:vercel": "astro build && tsx scripts/prune-assets.ts",
+    "build:vercel": "tsx scripts/sync-prices.ts && astro build && tsx scripts/prune-assets.ts",
     "build:hosting": "npm run build && tsx scripts/build-htaccess.ts && npm run test:apache",
     "gen:vercel": "tsx scripts/build-vercel.ts",
     "test:e2e": "playwright test",
     "test:gas": "node --test tests/apps-script/*.test.mjs",
-    "test": "npm run test:gas && npm run test:e2e"
+    "test": "npm run test:gas && npm run test:e2e",
+    "sync:prices": "tsx scripts/sync-prices.ts --strict"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

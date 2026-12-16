@@ -67,6 +67,7 @@ const colors = [
   ['steel-ink', '#5B636B', 'другорядне на світлому (AA)'],
   ['success', '#2F9E6B', 'успіх'],
 ];
+import { pricesFor } from '~/lib/prices';
 ---
 
 <Base
@@ -191,7 +192,12 @@ const colors = [
       <div>
         <SectionHead eyebrow="Ціни" title="Таблиця прайсу" />
         <div class="mt-8">
-          <PriceTable lang={lang} caption={first.i18n.uk.name} rows={first.prices.slice(0, 5)} showCaption />
+          <PriceTable
+            lang={lang}
+            caption={first.i18n.uk.name}
+            rows={pricesFor(first.slug).slice(0, 5)}
+            showCaption
+          />
         </div>
       </div>
 

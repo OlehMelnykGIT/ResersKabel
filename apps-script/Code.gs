@@ -6,7 +6,8 @@
  *   doPost                  — заявка з сайту: аркуш «Заявки» / «Обладнання», фото в Google Drive, Telegram
  *   pollTelegram            — (тригер щохвилини, якщо TG_BUTTONS=true) кнопки «Беру» / «Спам»
  *   onPriceEdit             — (тригер «При редагуванні») дата оновлення прайсу + позначка для перезбірки
- *   deployIfDirty           — (тригер раз на 15 хв) виклик Vercel Deploy Hook, якщо прайс змінювали
+ *   deployIfDirty           — (тригер раз на 5 хв) виклик Vercel Deploy Hook, якщо прайс змінювали
+ *                             і після останньої правки минуло ≥ 15 хв (debounce)
  *
  * Секрети — ЛИШЕ в Script Properties (Налаштування проєкту → Властивості скрипту):
  *   TG_TOKEN            токен бота для заявок (обов'язково для Telegram)
@@ -593,10 +594,17 @@ function readPrices_() {
       visible: yes_(r[idx('показувати')]),
       home: yes_(r[idx('на_головну')]),
     }));
-  const d = sh.getRange(PRICE_DATE_CELL).getValue();
-  const updatedAt =
-    d instanceof Date ? Utilities.formatDate(d, TZ, 'yyyy-MM-dd') : String(d || '').slice(0, 10);
-  return { ok: true, updatedAt: updatedAt, items: items };
+  return { ok: true, updatedAt: priceDate_(sh.getRange(PRICE_DATE_CELL).getValue()), items: items };
+}
+
+/** Дата з клітинки O1: Date, «23.11.2026» або «2026-11-23» → «2026-11-23» (або '' якщо не дата). */
+function priceDate_(d) {
+  if (d instanceof Date) return Utilities.formatDate(d, TZ, 'yyyy-MM-dd');
+  const s = String(d || '').trim();
+  let m = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  if (m) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+  m = s.match(/^\d{4}-\d{2}-\d{2}/);
+  return m ? m[0] : '';
 }
 
 /**
@@ -612,11 +620,18 @@ function onPriceEdit(e) {
   props_().setProperty('PRICES_DIRTY', String(Date.now()));
 }
 
-/** Тригер раз на 15 хв: якщо прайс змінювали — перезбірка сайту (Vercel Deploy Hook). */
+const DEPLOY_DEBOUNCE_MS = 15 * 60 * 1000;
+
+/**
+ * Тригер раз на 5 хв: якщо прайс змінювали і після останньої правки минуло
+ * ≥ 15 хв — перезбірка сайту (Vercel Deploy Hook). Поки менеджер редагує
+ * кілька цін поспіль, сайт не перезбирається на кожну зміну.
+ */
 function deployIfDirty() {
   const dirty = prop_('PRICES_DIRTY');
   const hook = prop_('VERCEL_DEPLOY_HOOK');
   if (!dirty || !hook) return;
+  if (Date.now() - Number(dirty) < DEPLOY_DEBOUNCE_MS) return;
   const res = UrlFetchApp.fetch(hook, { method: 'post', muteHttpExceptions: true });
   if (res.getResponseCode() >= 300) {
     log_('deployIfDirty', 'Deploy Hook: ' + res.getResponseCode(), res.getContentText().slice(0, 500));
@@ -656,7 +671,7 @@ function setup() {
     .filter((t) => ['onPriceEdit', 'deployIfDirty', 'pollTelegram'].indexOf(t.getHandlerFunction()) !== -1)
     .forEach((t) => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('onPriceEdit').forSpreadsheet(ss).onEdit().create();
-  ScriptApp.newTrigger('deployIfDirty').timeBased().everyMinutes(15).create();
+  ScriptApp.newTrigger('deployIfDirty').timeBased().everyMinutes(5).create();
   if (prop_('TG_BUTTONS') === 'true')
     ScriptApp.newTrigger('pollTelegram').timeBased().everyMinutes(1).create();
   console.log('Готово: аркуші й тригери налаштовано. TG_BUTTONS=' + (prop_('TG_BUTTONS') || 'false'));

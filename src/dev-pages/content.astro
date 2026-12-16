@@ -7,6 +7,7 @@ import { getCollection } from 'astro:content';
 import Base from '~/layouts/Base.astro';
 import Hero from '~/components/Hero.astro';
 import { priceText, formatDate } from '~/lib/price';
+import { pricesFor, pricesUpdatedAt } from '~/lib/prices';
 import { descriptionFor, productPath, servicePath } from '~/lib/data';
 import { useT } from '~/i18n/utils';
 
@@ -83,7 +84,7 @@ const isGenerated = (own: string) => own.trim() === '';
       <h2>site</h2>
       <pre class="overflow-x-auto rounded-lg bg-graphite p-4 text-xs text-paper">{JSON.stringify(site?.data, null, 2)}</pre>
       <p>
-        Ціни оновлено: <strong>{formatDate(site?.data.pricesUpdatedAt ?? '')}</strong>
+        Ціни оновлено: <strong>{formatDate(pricesUpdatedAt)}</strong>
       </p>
     </section>
 
@@ -221,19 +222,19 @@ const isGenerated = (own: string) => own.trim() === '';
               </tr>
             </thead>
             <tbody>
-              {s.data.prices.map((p) => (
+              {pricesFor(s.data.slug).map((p) => (
                 <tr>
                   <td class="tabular">{p.sort}</td>
                   <td>
-                    {p.i18n.uk.name}
-                    {p.i18n.uk.note && (
+                    {p.name.uk} <small class="text-steel-ink">({p.id})</small>
+                    {p.note.uk && (
                       <>
                         <br />
-                        <small>{p.i18n.uk.note}</small>
+                        <small>{p.note.uk}</small>
                       </>
                     )}
                   </td>
-                  <td>{p.i18n.ru.name}</td>
+                  <td>{p.name.ru}</td>
                   <td class="tabular whitespace-nowrap">{priceText(p, 'uk')}</td>
                 </tr>
               ))}
