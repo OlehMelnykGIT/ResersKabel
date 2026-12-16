@@ -19,7 +19,10 @@ test('до початку — «сьогодні о 08:00», після кінц
     when: 'today',
     weekday: 3,
   });
-  assert.equal((workStatus(kyiv('2026-12-16T20:00:00+02:00'), everyDay) as { when: string }).when, 'tomorrow');
+  assert.equal(
+    (workStatus(kyiv('2026-12-16T20:00:00+02:00'), everyDay) as { when: string }).when,
+    'tomorrow',
+  );
 });
 
 test('часовий пояс Києва, а не пристрою (літо, UTC+3)', () => {
@@ -40,5 +43,8 @@ test('пн–пт: у суботу — «у понеділок о 08:00»', () =
   // п'ятниця ввечері → понеділок
   assert.equal((workStatus(kyiv('2026-12-18T21:00:00+02:00'), weekdays) as { weekday: number }).weekday, 1);
   // неділя ввечері → завтра
-  assert.equal((workStatus(kyiv('2026-12-20T21:00:00+02:00'), weekdays) as { when: string }).when, 'tomorrow');
+  assert.equal(
+    (workStatus(kyiv('2026-12-20T21:00:00+02:00'), weekdays) as { when: string }).when,
+    'tomorrow',
+  );
 });
