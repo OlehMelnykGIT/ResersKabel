@@ -185,5 +185,39 @@
         "description": ""
       }
     }
+  },
+  {
+    "id": 30,
+    "parent_id": 19,
+    "sort": 8,
+    "i18n": {
+      "uk": {
+        "name": "Давальницька переробка",
+        "link": "/pererobka",
+        "description": ""
+      },
+      "ru": {
+        "name": "Давальческая переработка",
+        "link": "/ru/pererobka",
+        "description": ""
+      }
+    }
+  },
+  {
+    "id": 31,
+    "parent_id": 0,
+    "sort": 3,
+    "i18n": {
+      "uk": {
+        "name": "Для бізнесу",
+        "link": "/dlya-biznesu",
+        "description": ""
+      },
+      "ru": {
+        "name": "Для бизнеса",
+        "link": "/ru/dlya-biznesu",
+        "description": ""
+      }
+    }
   }
 ]

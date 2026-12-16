@@ -17,8 +17,20 @@ interface Props {
   imageAlt?: string;
   crumbs?: Crumb[];
   size?: 'xl' | 'md' | 'sm';
+  /** Обрізати підзаголовок до 3 рядків на телефоні (щоб перший екран вміщав головне) */
+  clampLead?: boolean;
 }
-const { lang, title, lead, eyebrow, image, imageAlt = '', crumbs, size = 'md' } = Astro.props;
+const {
+  lang,
+  title,
+  lead,
+  eyebrow,
+  image,
+  imageAlt = '',
+  crumbs,
+  size = 'md',
+  clampLead = false,
+} = Astro.props;
 const minH = {
   xl: 'min-h-[560px] lg:min-h-[680px]',
   md: 'min-h-[420px] lg:min-h-[500px]',
@@ -59,7 +71,16 @@ const minH = {
       >
         {title}
       </h1>
-      {lead && <p class="mt-5 max-w-2xl text-lg text-white/85 lg:mt-6 lg:text-xl">{lead}</p>}
+      {lead && (
+        <p
+          class:list={[
+            'mt-5 max-w-2xl text-lg text-white/85 lg:mt-6 lg:text-xl',
+            clampLead && 'line-clamp-3 sm:line-clamp-none',
+          ]}
+        >
+          {lead}
+        </p>
+      )}
       {Astro.slots.has('default') && (
         <div class="mt-8 flex flex-wrap gap-3">
           <slot />

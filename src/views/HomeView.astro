@@ -1,40 +1,46 @@
 ---
 /**
- * Головна. Тексти — з heroes.json (home), pages.json (home.body_html), services/products/faqs.
- * Секції старого HTML вибираються за змістом (а не за індексом), однаково для uk/ru.
+ * Головна (мобільна версія — основна). Порядок блоків — за стратегією (етап 2, блок D):
+ *  1 перший екран (заголовок, «Оцінити за фото» / «Подзвонити», три факти, 3 ключові ціни з датою)
+ *  2 що приймаємо (5 послуг з ціною «від»)   3 міні-прайс   4 як працюємо (4 кроки)
+ *  5 «Переробник, а не перекупник» (фото/відео + цифри)   6 для компаній   7 відгуки (від 3 записів)
+ *  8 обладнання (3 машини)   9 FAQ (5)   10 форма
+ * Тексти — зі старого сайту (heroes.json, pages.json → home), налаштування — content/home.json.
  */
 import { Icon } from 'astro-icon/components';
 import Base from '~/layouts/Base.astro';
 import Hero from '~/components/Hero.astro';
-import AdvantagesBar from '~/components/AdvantagesBar.astro';
 import SectionHead from '~/components/SectionHead.astro';
 import ServiceCard from '~/components/ServiceCard.astro';
 import ProductCard from '~/components/ProductCard.astro';
-import ContentSection from '~/components/ContentSection.astro';
 import Steps from '~/components/Steps.astro';
 import Stats from '~/components/Stats.astro';
 import Faq from '~/components/Faq.astro';
 import CtaBlock from '~/components/CtaBlock.astro';
+import Reviews from '~/components/Reviews.astro';
+import LineVideo from '~/components/LineVideo.astro';
 import LegacyPicture from '~/components/LegacyPicture.astro';
+import PricesUpdated from '~/components/PricesUpdated.astro';
 import type { Lang } from '~/i18n/utils';
 import { localizePath, useT } from '~/i18n/utils';
 import {
   catalogPath,
-  getEquipmentCategory,
   getFaqs,
   getHero,
   getPage,
   getProducts,
   getServices,
+  getSite,
   servicePath,
   shortText,
+  telHref,
 } from '~/lib/data';
 import { type ExSection, extractSections, isCtaSection, sentenceCase } from '~/lib/extract';
-import { formatPrice } from '~/lib/price';
-import { homePrices } from '~/lib/prices';
-import PricesUpdated from '~/components/PricesUpdated.astro';
+import { formatNumber, formatPrice, minPrice } from '~/lib/price';
+import { homePrices, pricesFor } from '~/lib/prices';
+import { homeConfig } from '~/lib/home';
 import { SERVICE_ICONS } from '~/lib/icons';
-import { HOME_PRODUCTS } from '~/config';
+import { HOME_PRODUCTS, PRIMARY_PHONE_INDEX } from '~/config';
 import { cleanMeta } from '~/lib/seo';
 import { plainText } from '~/lib/sanitize';
 
@@ -43,13 +49,15 @@ interface Props {
 }
 const { lang } = Astro.props;
 const t = useT(lang);
+const site = await getSite();
+const phone = site.phones[PRIMARY_PHONE_INDEX] ?? site.phones[0]!;
 const page = await getPage('home');
 const text = page.i18n[lang];
 const hero = (await getHero('home'))!;
 const heroText = hero.i18n[lang] ?? hero.i18n.uk;
+const heroTitle = homeConfig.heroTitle[lang] || heroText.headline;
 const services = await getServices();
 const products = await getProducts();
-const category = await getEquipmentCategory();
 const faqs = (await getFaqs()).slice(0, 5);
 
 const sections = extractSections(page.body_html[lang], { lang });
@@ -58,67 +66,115 @@ function pick(name: string, fn: (s: ExSection) => boolean): ExSection {
   if (!s) throw new Error(`Головна (${lang}): не знайдено секцію «${name}» у pages.json → home.body_html`);
   return s;
 }
-const advantages = pick('переваги', (s) => !s.label && !s.title && s.chips.length >= 3 && !s.items.length);
 const intro = pick('вступ', (s) => !s.label && s.items.length === 2 && !s.paragraphs.length);
 const accept = pick('що приймаємо', (s) => s.placeholders.includes('{top-service-feed}'));
-const why = pick('чому обирають', (s) => s.lists.length >= 2);
 const process = pick('процес переробки', (s) => s.items.length >= 3 && s.items.every((i) => i.num && i.img));
-const goods = pick('наші товари', (s) => Boolean(s.label) && s.chips.length >= 5 && !s.items.length);
 const equipment = pick('обладнання', (s) => s.placeholders.includes('{bottom-service-feed}'));
 const stats = pick('цифри', (s) => s.chips.filter((c) => /^\d+\+/.test(c)).length >= 3);
-const about = pick('про компанію', (s) => s.items.length === 3 && s.images.length > 0);
 const buying = pick(
   'купівля кабелю',
   (s) => s.paragraphs.length >= 3 && s.items.some((i) => i.list.length >= 3),
 );
-const mission = pick(
-  'місія',
-  (s) => s.items.length === 2 && s.items.some((i) => i.list.length >= 3) && !s.paragraphs.length,
-);
 const cta = pick('CTA', isCtaSection);
-
 const howTo = buying.items.find((i) => i.list.length >= 3)!;
-const buyingRest = { ...buying, items: buying.items.filter((i) => i !== howTo) };
+const steps = howTo.list.slice(0, 4).map((line) => ({ title: line }));
 
-// Міні-прайс: позиції з «на_головну = так» в аркуші «Прайс»
+// 1. Три факти першого екрана
+const facts = [
+  { icon: 'lucide:banknote', text: t('home.fact1') },
+  { icon: 'lucide:scale', text: t('home.fact2') },
+  {
+    icon: 'lucide:truck',
+    text: homeConfig.pickupFromKg
+      ? t('home.factPickup', { n: formatNumber(homeConfig.pickupFromKg) })
+      : t('home.factTransport'),
+  },
+];
+
+// Ціни: «на_головну = так»; перші три — у першому екрані, усі — у міні-прайсі
 const popular = homePrices().flatMap((row) => {
   const service = services.find((x) => x.slug === row.group);
   return service ? [{ service, row, price: formatPrice(row, lang) }] : [];
 });
-const homeProducts = HOME_PRODUCTS.map((slug) => products.find((p) => p.slug === slug)).filter(
-  (p): p is NonNullable<typeof p> => Boolean(p),
-);
-const stepsFromList = howTo.list.map((line) => ({ title: line }));
+const keyPrices = popular.slice(0, 3);
+
+const fromPrice = (slug: string) => {
+  const min = minPrice(pricesFor(slug));
+  return min === undefined ? undefined : t('home.fromPrice', { price: formatNumber(min) });
+};
+
+const homeProducts = HOME_PRODUCTS.map((slug) => products.find((p) => p.slug === slug))
+  .filter((p): p is NonNullable<typeof p> => Boolean(p))
+  .slice(0, 3);
+const recyclerImage = process.items.find((i) => i.img)?.img;
 ---
 
 <Base lang={lang} title={cleanMeta(text.title)} description={text.description} path="/">
+  <!-- 1. Перший екран -->
   <Hero
     lang={lang}
-    title={heroText.headline}
+    title={heroTitle}
     lead={heroText.content}
     image={hero.image}
     imageAlt={heroText.image_alt}
     size="xl"
+    clampLead
   >
     <a
-      href={
-        heroText.btn_link
-          ? localizePath(heroText.btn_link.replace(/^\/ru/, ''), lang)
-          : localizePath('/price', lang)
-      }
-      class="btn btn-primary btn-lg"
+      href={`${localizePath('/contacts', lang)}#lead-form`}
+      class="btn btn-primary btn-lg flex-1 px-4 sm:flex-none sm:px-7"
+      data-open-lead
     >
-      {heroText.btn_name || t('cta.getPrice')}
-      <Icon name="lucide:arrow-right" class="size-5" aria-hidden="true" />
-    </a>
-    <a href={`${localizePath('/contacts', lang)}#lead-form`} class="btn btn-outline btn-lg" data-open-lead>
       <Icon name="lucide:camera" class="size-5" aria-hidden="true" />
       {t('cta.estimate')}
     </a>
+    <a href={telHref(phone)} class="btn btn-outline btn-lg flex-1 px-4 sm:flex-none sm:px-7">
+      <Icon name="lucide:phone" class="size-5" aria-hidden="true" />
+      {t('cta.call')}
+    </a>
+    <Fragment slot="after">
+      <ul
+        class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/90 sm:mt-8 sm:text-base"
+        aria-label={t('home.factsLabel')}
+      >
+        {facts.map((f) => (
+          <li class="flex items-center gap-2 font-semibold">
+            <Icon name={f.icon} class="size-5 text-copper" aria-hidden="true" />
+            {f.text}
+          </li>
+        ))}
+      </ul>
+      {keyPrices.length > 0 && (
+        <div class="mt-6 max-w-xl rounded-2xl border border-white/12 bg-graphite/80 p-4 backdrop-blur sm:mt-8 sm:p-5">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <p class="font-display font-semibold text-white">{t('home.keyPrices')}</p>
+            <a
+              href={localizePath('/price', lang)}
+              class="-my-2 inline-flex min-h-11 items-center text-sm text-copper-light underline-offset-4 hover:underline"
+            >
+              {t('cta.allPrice')}
+            </a>
+          </div>
+          <ul class="mt-3 divide-y divide-white/10">
+            {keyPrices.map(({ row, price }) => (
+              <li class="flex items-baseline justify-between gap-4 py-2" data-price-id={row.id}>
+                <span class="text-white/85">{row.name[lang]}</span>
+                <span class="whitespace-nowrap" data-price-cell="dark">
+                  <span class="font-display font-semibold text-copper-light tabular">{price.value}</span>{' '}
+                  <span class="text-sm text-steel">{price.unit}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p class="mt-3 text-sm text-white/70">
+            <PricesUpdated lang={lang} theme="dark" compact />
+          </p>
+        </div>
+      )}
+    </Fragment>
   </Hero>
-  <AdvantagesBar items={advantages.chips} />
 
-  <!-- 2. Що ми приймаємо -->
+  <!-- 2. Що приймаємо -->
   <section class="on-light section bg-paper" aria-labelledby="accept-title">
     <div class="container-site">
       <div class="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end">
@@ -145,19 +201,10 @@ const stepsFromList = howTo.list.map((line) => ({ title: line }));
               imageAlt={s.i18n[lang].image_alt || s.i18n.uk.image_alt || s.i18n[lang].name}
               icon={SERVICE_ICONS[s.slug]}
               more={t('cta.more')}
+              price={fromPrice(s.slug)}
             />
           </li>
         ))}
-        <li class="reveal">
-          <ServiceCard
-            href={catalogPath(lang)}
-            title={category.i18n[lang].name}
-            text={t('home.equipmentCardText')}
-            icon="lucide:factory"
-            more={t('cta.catalog')}
-            variant="dark"
-          />
-        </li>
       </ul>
     </div>
   </section>
@@ -227,56 +274,89 @@ const stepsFromList = howTo.list.map((line) => ({ title: line }));
   <!-- 4. Як ми працюємо -->
   <section class="on-light section bg-paper" aria-labelledby="how-title">
     <div class="container-site">
-      <SectionHead eyebrow={intro.items[1]?.title ?? t('home.howLabel')} title={howTo.title} id="how-title" />
-      {intro.items[1]?.text[0] && (
-        <p class="mt-4 max-w-3xl text-lg text-steel-ink" set:html={intro.items[1].text[0]} />
-      )}
+      <SectionHead eyebrow={t('home.howLabel')} title={howTo.title} id="how-title" />
       <div class="mt-10">
-        <Steps steps={stepsFromList} />
+        <Steps steps={steps} />
       </div>
     </div>
   </section>
 
-  <!-- 5. Переробка: від сировини до гранули -->
-  <ContentSection lang={lang} section={process} dark>
-    <div class="mt-14 border-t border-white/10 pt-10">
-      <p class="eyebrow eyebrow-dark">{goods.label}</p>
-      <h3 class="mt-3 text-2xl text-white">{goods.title}</h3>
-      <ul class="mt-6 flex flex-wrap gap-2.5">
-        {goods.chips.map((c) => (
-          <li class="rounded-full border border-white/15 px-4 py-2 text-white/85">{c}</li>
-        ))}
-      </ul>
-    </div>
-  </ContentSection>
-
-  <!-- 6. Цифри-факти -->
+  <!-- 5. Переробник, а не перекупник -->
   <section
-    class="dark relative isolate overflow-hidden bg-anthracite py-16 text-white lg:py-20"
-    aria-label={t('home.factsLabel')}
+    class="dark section relative isolate overflow-hidden bg-anthracite text-white"
+    aria-labelledby="recycler-title"
   >
-    {stats.images[0] && (
-      <LegacyPicture
-        src={stats.images[0].src}
-        alt=""
-        sizes="100vw"
-        widths={[640, 1024, 1440]}
-        pictureClass="absolute inset-0 -z-20"
-        class="h-full w-full object-cover opacity-25"
-      />
-    )}
-    <div class="container-site">
+    <div class="container-site grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+      <div>
+        <SectionHead
+          eyebrow={t('home.recyclerLabel')}
+          title={t('home.recyclerTitle')}
+          id="recycler-title"
+          dark
+        />
+        <p class="mt-5 text-lg text-white/80">{t('home.recyclerText')}</p>
+        <ol class="mt-6 grid gap-2 sm:grid-cols-2">
+          {process.items.map((i) => (
+            <li class="flex gap-3 text-white/85">
+              <span class="font-display font-semibold text-copper-light tabular">{i.num}</span>
+              {sentenceCase(i.title)}
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div>
+        {homeConfig.videoUrl ? (
+          <LineVideo url={homeConfig.videoUrl} title={t('home.videoTitle')} playLabel={t('home.play')} />
+        ) : (
+          recyclerImage && (
+            <div class="aspect-video overflow-hidden rounded-2xl">
+              <LegacyPicture
+                src={recyclerImage.src}
+                alt={recyclerImage.alt}
+                sizes="(min-width: 1024px) 560px, 92vw"
+                widths={[480, 720, 960]}
+                aspect={16 / 9}
+                class="h-full w-full object-cover"
+              />
+            </div>
+          )
+        )}
+      </div>
+    </div>
+    <div class="container-site mt-14 border-t border-white/10 pt-10">
       <Stats items={stats.chips} />
     </div>
   </section>
 
-  <!-- 7. Обладнання -->
-  <section class="on-light section bg-white" aria-labelledby="equipment-title">
+  <!-- 6. Для компаній -->
+  <section class="on-light bg-white py-14 lg:py-16" aria-labelledby="biz-title">
+    <div class="container-site">
+      <div class="card grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center lg:p-10">
+        <div>
+          <p class="eyebrow">{t('home.bizLabel')}</p>
+          <h2 id="biz-title" class="mt-3 text-2xl text-graphite lg:text-3xl">
+            {t('home.bizTitle')}
+          </h2>
+          <p class="mt-3 max-w-2xl text-lg text-steel-ink">{t('home.bizText')}</p>
+        </div>
+        <a href={localizePath('/dlya-biznesu', lang)} class="btn btn-dark">
+          {t('home.bizCta')}
+          <Icon name="lucide:arrow-right" class="size-5" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Відгуки (лише від 3 записів у content/reviews.json) -->
+  <Reviews lang={lang} />
+
+  <!-- 8. Обладнання -->
+  <section class="on-light section bg-paper" aria-labelledby="equipment-title">
     <div class="container-site">
       <div class="grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:items-end">
         <SectionHead
           eyebrow={equipment.label}
-          title={sentenceCase(equipment.title ?? category.i18n[lang].h1)}
+          title={sentenceCase(equipment.title ?? t('home.equipmentCardTitle'))}
           id="equipment-title"
         />
         <div class="space-y-3 text-steel-ink [&_a]:link [&_strong]:text-graphite">
@@ -285,121 +365,22 @@ const stepsFromList = howTo.list.map((line) => ({ title: line }));
           ))}
         </div>
       </div>
-      <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {homeProducts.map((p) => (
           <li class="reveal">
             <ProductCard lang={lang} product={p} />
           </li>
         ))}
       </ul>
-      <div class="mt-10 flex flex-wrap items-center gap-4">
-        <a href={catalogPath(lang)} class="btn btn-dark">
-          {t('cta.catalog')}
-          <Icon name="lucide:arrow-right" class="size-5" aria-hidden="true" />
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8. Про компанію + місія -->
-  <section class="on-light section bg-paper" aria-labelledby="about-title">
-    <div class="container-site grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-      <div>
-        <SectionHead eyebrow={about.label} title={sentenceCase(about.title ?? '')} id="about-title" />
-        {about.paragraphs.map((p) => (
-          <p class="mt-5 text-lg text-steel-ink" set:html={p} />
-        ))}
-        <ul class="mt-8 grid gap-4 sm:grid-cols-3">
-          {about.items.map((it) => (
-            <li class="border-l-2 border-copper pl-4">
-              <p class="font-semibold text-graphite">{sentenceCase(it.title)}</p>
-              <p class="mt-1 text-sm text-steel-ink">{it.text[0]}</p>
-            </li>
-          ))}
-        </ul>
-        <a href={localizePath('/about', lang)} class="btn btn-dark mt-8">
-          {t('cta.aboutMore')}
-          <Icon name="lucide:arrow-right" class="size-5" aria-hidden="true" />
-        </a>
-      </div>
-      <div class="relative">
-        <div class="aspect-[4/3] overflow-hidden rounded-2xl">
-          <LegacyPicture
-            src={about.images[0]!.src}
-            alt={about.images[0]!.alt}
-            sizes="(min-width: 1024px) 560px, 92vw"
-            widths={[480, 720, 960]}
-            aspect={4 / 3}
-            class="h-full w-full object-cover"
-          />
-        </div>
-        <div class="dark relative -mt-16 ml-6 rounded-2xl bg-graphite p-6 text-white shadow-2xl sm:-mt-24 sm:ml-12 lg:-ml-10">
-          {mission.items.map((it) => (
-            <div class="mt-4 first:mt-0">
-              <p class="font-display text-lg font-semibold text-copper-light">{it.title}</p>
-              {it.text.map((p) => (
-                <p class="mt-2 text-white/80" set:html={p} />
-              ))}
-              {it.list.length > 0 && (
-                <ul class="mt-2 grid gap-1.5 sm:grid-cols-2">
-                  {it.list.map((li) => (
-                    <li class="flex gap-2 text-sm text-white/80">
-                      <Icon
-                        name="lucide:check"
-                        class="mt-0.5 size-4 shrink-0 text-copper"
-                        aria-hidden="true"
-                      />
-                      {li}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-    <div class="container-site mt-16">
-      <div class="rounded-2xl bg-white p-6 shadow-[var(--shadow-card)] lg:p-10">
-        {why.label && <p class="eyebrow">{why.label}</p>}
-        <h3 class="mt-3 text-2xl text-graphite">{why.title}</h3>
-        <div class="mt-6 grid gap-x-10 gap-y-3 md:grid-cols-2">
-          {why.lists.map((list) => (
-            <ul class="grid content-start gap-3">
-              {list.map((li) => (
-                <li class="flex gap-3">
-                  <Icon
-                    name="lucide:circle-check"
-                    class="mt-0.5 size-5 shrink-0 text-copper-ink"
-                    aria-hidden="true"
-                  />
-                  {li}
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
-        {why.paragraphs.map((p) => (
-          <p class="mt-6 text-steel-ink" set:html={p} />
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- SEO-текст: купівля кабелю по Україні -->
-  <ContentSection lang={lang} section={buyingRest} tone="white">
-    <div class="mt-8 flex flex-wrap gap-3">
-      <a href={localizePath('/price', lang)} class="btn btn-dark">
-        {t('cta.getPrice')}
-      </a>
-      <a href={localizePath('/contacts', lang)} class="btn btn-outline on-light">
-        {t('nav.contacts')}
+      <a href={catalogPath(lang)} class="btn btn-dark mt-10">
+        {t('home.equipmentMore')}
+        <Icon name="lucide:arrow-right" class="size-5" aria-hidden="true" />
       </a>
     </div>
-  </ContentSection>
+  </section>
 
   <!-- 9. FAQ -->
-  <section class="on-light section bg-paper" aria-labelledby="home-faq-title">
+  <section class="on-light section bg-white" aria-labelledby="home-faq-title">
     <div class="container-site grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
       <div>
         <SectionHead eyebrow={t('home.faqLabel')} title={t('home.faqTitle')} id="home-faq-title" />
@@ -412,7 +393,7 @@ const stepsFromList = howTo.list.map((line) => ({ title: line }));
     </div>
   </section>
 
-  <!-- 10. CTA -->
+  <!-- 10. Форма -->
   <CtaBlock
     lang={lang}
     uid="home"

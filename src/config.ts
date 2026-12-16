@@ -25,10 +25,16 @@ export const SCHEDULE_SCHEMA_DAYS: Record<ScheduleDays, string[]> = {
 export const GAS_URL = (import.meta.env.PUBLIC_GAS_URL ?? '').trim();
 export const TURNSTILE_SITEKEY = (import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? '').trim();
 
-/** Машини, що показуються на головній (slug). */
+/**
+ * Основний номер телефону: індекс у content/site.json → phones. Він стоїть у шапці, першому екрані,
+ * липкій панелі й футері; решта номерів — лише на сторінці «Контакти».
+ * TODO(власник): який номер основний — див. TODO.md.
+ */
+export const PRIMARY_PHONE_INDEX = 0;
+
+/** Машини, що показуються на головній (slug, три штуки). */
 export const HOME_PRODUCTS = [
   'vc-100-hranulyator-dlya-midnoho-drotu-100-180-khhod',
   'mashina-dlya-pererabotki-avtomobilnyh-provodov-v-x20-200-300-kgch',
   'mashyna-dlya-zachystky-kabeliv-stryper-en21',
-  'mokryy-separator-mm-s3000-1000xlr',
 ];

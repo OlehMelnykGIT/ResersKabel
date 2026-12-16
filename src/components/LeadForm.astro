@@ -121,6 +121,9 @@ const chip = [
                 {s.i18n[lang].name}
               </option>
             ))}
+            <option value="pererobka" selected={material === 'pererobka'}>
+              {t('form.materialTolling')}
+            </option>
             <option value="equipment">{t('form.materialEquipment')}</option>
             <option value="other">{t('form.materialOther')}</option>
           </select>

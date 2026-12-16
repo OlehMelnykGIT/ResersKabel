@@ -1,0 +1,140 @@
+---
+/**
+ * «Для бізнесу» (/dlya-biznesu). Список документів — лише з content/business.json
+ * (заповнює власник); поки порожній — «Перелік документів надамо на запит».
+ * Форма — з типом клієнта «Компанія» за замовчуванням.
+ */
+import { Icon } from 'astro-icon/components';
+import Base from '~/layouts/Base.astro';
+import Hero from '~/components/Hero.astro';
+import SectionHead from '~/components/SectionHead.astro';
+import ServiceCard from '~/components/ServiceCard.astro';
+import CtaBlock from '~/components/CtaBlock.astro';
+import type { Lang } from '~/i18n/utils';
+import { localizePath, useT } from '~/i18n/utils';
+import { getServices, getSite, servicePath, shortText, telHref } from '~/lib/data';
+import { SERVICE_ICONS } from '~/lib/icons';
+import { breadcrumbList, serviceSchema } from '~/lib/schema';
+import { withBrand } from '~/lib/seo';
+import { PRIMARY_PHONE_INDEX } from '~/config';
+import business from '../../content/business.json';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const site = await getSite();
+const services = await getServices();
+const phone = site.phones[PRIMARY_PHONE_INDEX] ?? site.phones[0]!;
+const path = '/dlya-biznesu';
+const documents = (business.documents[lang] as string[]).map((d) => d.trim()).filter(Boolean);
+
+const crumbs = [
+  { name: t('nav.home'), href: localizePath('/', lang) },
+  { name: t('nav.business'), href: localizePath(path, lang) },
+];
+const jsonLd = [
+  breadcrumbList(crumbs.map((c) => ({ name: c.name, path: c.href }))),
+  serviceSchema({
+    name: t('business.title'),
+    description: t('business.description'),
+    path: localizePath(path, lang),
+    serviceType: t('business.title'),
+  }),
+];
+const terms = [
+  { icon: 'lucide:truck', title: t('business.pickupTitle'), text: t('business.pickupText') },
+  { icon: 'lucide:scale', title: t('business.weighTitle'), text: t('business.weighText') },
+  { icon: 'lucide:landmark', title: t('business.payTitle'), text: t('business.payText') },
+];
+const heroImage =
+  services.find((s) => s.slug === 'pryiom-elektrotekhnichnoho-brukhtu')?.image ?? services[0]!.image;
+---
+
+<Base
+  lang={lang}
+  title={withBrand(t('business.title'))}
+  description={t('business.description')}
+  path={path}
+  jsonLd={jsonLd}
+>
+  <Hero
+    lang={lang}
+    title={t('business.h1')}
+    eyebrow={t('business.eyebrow')}
+    lead={t('business.lead')}
+    image={heroImage}
+    imageAlt={t('business.h1')}
+    crumbs={crumbs}
+  >
+    <a href="#lead-form" class="btn btn-primary btn-lg">
+      <Icon name="lucide:file-text" class="size-5" aria-hidden="true" />
+      {t('business.formTitle')}
+    </a>
+    <a href={telHref(phone)} class="btn btn-outline btn-lg">
+      <Icon name="lucide:phone" class="size-5" aria-hidden="true" />
+      {t('cta.call')}
+    </a>
+  </Hero>
+
+  <section class="on-light section bg-paper" aria-labelledby="biz-terms">
+    <div class="container-site">
+      <SectionHead title={t('business.termsTitle')} id="biz-terms" />
+      <ul class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        {terms.map((x) => (
+          <li class="card p-6">
+            <Icon name={x.icon} class="size-7 text-copper-ink" aria-hidden="true" />
+            <h3 class="mt-4 text-xl">{x.title}</h3>
+            <p class="mt-2 text-steel-ink">{x.text}</p>
+          </li>
+        ))}
+        <li class="card p-6">
+          <Icon name="lucide:files" class="size-7 text-copper-ink" aria-hidden="true" />
+          <h3 class="mt-4 text-xl">{t('business.docsTitle')}</h3>
+          {documents.length > 0 ? (
+            <ul class="mt-2 grid gap-1.5 text-steel-ink">
+              {documents.map((d) => (
+                <li class="flex gap-2">
+                  <Icon name="lucide:check" class="mt-1 size-4 shrink-0 text-copper-ink" aria-hidden="true" />
+                  {d}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="mt-2 text-steel-ink">{t('business.docsOnRequest')}</p>
+          )}
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="on-light section bg-white" aria-labelledby="biz-accept">
+    <div class="container-site">
+      <SectionHead title={t('business.acceptTitle')} id="biz-accept" />
+      <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {services.map((s) => (
+          <li>
+            <ServiceCard
+              href={servicePath(s.slug, lang)}
+              title={s.i18n[lang].name}
+              text={shortText(s.i18n[lang].short_description)}
+              image={s.image}
+              imageAlt={s.i18n[lang].image_alt || s.i18n.uk.image_alt || s.i18n[lang].name}
+              icon={SERVICE_ICONS[s.slug]}
+              more={t('cta.more')}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <CtaBlock
+    lang={lang}
+    uid="business"
+    title={t('business.formTitle')}
+    text={t('business.formText')}
+    clientType="company"
+  />
+</Base>

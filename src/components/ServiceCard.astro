@@ -10,6 +10,8 @@ interface Props {
   imageAlt?: string;
   icon?: string;
   more: string;
+  /** «від 20 грн/кг» — мінімальна ціна групи */
+  price?: string;
   variant?: 'light' | 'dark';
 }
 const {
@@ -20,6 +22,7 @@ const {
   imageAlt = '',
   icon = 'lucide:cable',
   more,
+  price,
   variant = 'light',
 } = Astro.props;
 ---
@@ -60,6 +63,16 @@ const {
       </a>
     </h3>
     {text && <p class:list={['mt-2', variant === 'light' ? 'text-steel-ink' : 'text-white/70']}>{text}</p>}
+    {price && (
+      <p
+        class:list={[
+          'mt-3 font-display text-lg font-semibold tabular',
+          variant === 'light' ? 'text-graphite' : 'text-copper-light',
+        ]}
+      >
+        {price}
+      </p>
+    )}
     <span
       class:list={[
         'mt-auto inline-flex items-center gap-2 pt-5 font-semibold',

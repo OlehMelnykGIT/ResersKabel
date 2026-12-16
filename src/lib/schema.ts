@@ -154,3 +154,38 @@ export function productSchema(opts: {
     // Ціни немає (ціна за запитом) — Offer без ціни не додаємо, щоб не порушувати вимоги Google.
   };
 }
+
+/** Послуга (сторінки «Давальницька переробка», «Для бізнесу»). */
+export function serviceSchema(opts: {
+  name: string;
+  description: string;
+  path: string;
+  serviceType: string;
+  /** Мінімальна ціна, грн/кг */
+  minPrice?: number;
+}): Json {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: opts.name,
+    description: opts.description,
+    url: absUrl(opts.path),
+    serviceType: opts.serviceType,
+    provider: { '@id': BUSINESS_ID },
+    areaServed: { '@type': 'Country', name: 'Україна' },
+    ...(opts.minPrice !== undefined
+      ? {
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: 'UAH',
+            priceSpecification: {
+              '@type': 'UnitPriceSpecification',
+              minPrice: opts.minPrice,
+              priceCurrency: 'UAH',
+              unitCode: 'KGM',
+            },
+          },
+        }
+      : {}),
+  };
+}

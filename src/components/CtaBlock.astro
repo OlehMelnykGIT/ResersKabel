@@ -16,9 +16,10 @@ interface Props {
   text?: string;
   product?: string;
   material?: string;
+  clientType?: 'private' | 'company';
   id?: string;
 }
-const { lang, uid, eyebrow, title, text, product, material, id = 'lead-form' } = Astro.props;
+const { lang, uid, eyebrow, title, text, product, material, clientType, id = 'lead-form' } = Astro.props;
 const t = useT(lang);
 const site = await getSite();
 ---
@@ -73,6 +74,7 @@ const site = await getSite();
         uid={uid}
         product={product}
         material={material}
+        clientType={clientType}
         title={product ? t('product.consultTitle') : t('form.title')}
         subtitle={product ? t('product.consultText') : t('form.subtitle')}
         headingLevel="h3"

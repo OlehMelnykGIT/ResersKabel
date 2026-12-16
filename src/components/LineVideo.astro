@@ -1,0 +1,53 @@
+---
+/**
+ * Відео лінії переробки з content/home.json → videoUrl.
+ * YouTube — «фасад»: до кліку лише картинка-заглушка, iframe youtube-nocookie вантажиться після кліку
+ * (жодних запитів до YouTube і cookie без дії користувача). .mp4 — <video preload="none">.
+ */
+import { Icon } from 'astro-icon/components';
+import { youtubeId } from '~/lib/home';
+
+interface Props {
+  url: string;
+  title: string;
+  playLabel: string;
+}
+const { url, title, playLabel } = Astro.props;
+const yt = youtubeId(url);
+---
+
+{yt ? (
+  <div
+    class="relative aspect-video overflow-hidden rounded-2xl bg-anthracite"
+    data-yt={yt}
+    data-yt-title={title}
+  >
+    <button
+      type="button"
+      class="group absolute inset-0 flex items-center justify-center text-white"
+      aria-label={`${playLabel}: ${title}`}
+    >
+      <span class="flex size-20 items-center justify-center rounded-full bg-copper text-graphite transition-transform group-hover:scale-110">
+        <Icon name="lucide:play" class="ml-1 size-9" aria-hidden="true" />
+      </span>
+    </button>
+  </div>
+) : (
+  <video class="aspect-video w-full rounded-2xl bg-anthracite" src={url} controls preload="none" playsinline>
+    <a href={url}>{title}</a>
+  </video>
+)}
+
+<script>
+  document.addEventListener('click', (e) => {
+    const box = (e.target as Element).closest<HTMLElement>('[data-yt] button')?.parentElement;
+    if (!box) return;
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${box.dataset.yt}?autoplay=1&rel=0`;
+    f.title = box.dataset.ytTitle ?? '';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture';
+    f.allowFullscreen = true;
+    f.className = 'absolute inset-0 h-full w-full';
+    box.replaceChildren(f);
+  });
+</script>

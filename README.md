@@ -53,6 +53,12 @@ npm run dev      # сайт на http://localhost:4321, зміни видно о
 
 Без підключеної таблиці (`PUBLIC_GAS_URL` порожній) ціни можна правити прямо в `content/prices.json` (формат той самий) з датою в `updatedAt`.
 
+Налаштування без коду:
+
+- `content/home.json` — заголовок першого екрана (`heroTitle`), «Вивіз від N кг» (`pickupFromKg`), відео лінії (`videoUrl`).
+- `content/reviews.json` — відгуки; блок на головній з'являється від 3 записів.
+- `content/business.json` — список документів для компаній (сторінка «Для бізнесу»).
+
 Інші тексти теж лежать у `content/`: сторінки (`pages.json`), послуги (`services.json`), прайс (`prices.json`), обладнання (`products.json`), FAQ (`faqs.json`), контакти й графік (`site.json`). Опис сторінки для Google (description), якщо він порожній у цих файлах, береться з `content/seo_descriptions.json`.
 
 ## 3. Збірка

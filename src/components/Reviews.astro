@@ -1,0 +1,49 @@
+---
+/**
+ * Відгуки й кейси з content/reviews.json. Нічого не рендерить, поки записів менше REVIEWS_MIN (3):
+ * вигаданих відгуків на сайті немає.
+ */
+import { Icon } from 'astro-icon/components';
+import SectionHead from './SectionHead.astro';
+import type { Lang } from '~/i18n/utils';
+import { useT } from '~/i18n/utils';
+import { formatDate } from '~/lib/price';
+import { REVIEWS_MIN, reviews } from '~/lib/home';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const items = [...reviews].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+---
+
+{reviews.length >= REVIEWS_MIN && (
+  <section class="on-light section bg-white" aria-labelledby="reviews-title">
+    <div class="container-site">
+      <SectionHead eyebrow={t('home.reviewsLabel')} title={t('home.reviewsTitle')} id="reviews-title" />
+      <ul class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {items.map((r) => (
+          <li class="card flex flex-col p-6">
+            <Icon name="lucide:quote" class="size-7 text-copper-ink" aria-hidden="true" />
+            <blockquote class="mt-4 flex-1 text-graphite">{r.text[lang]}</blockquote>
+            <p class="mt-5 text-sm text-steel-ink">
+              <span class="font-semibold text-graphite">{r.name}</span>
+              {[r.company, r.city].filter(Boolean).map((x) => `, ${x}`)}
+              {' · '}
+              <time datetime={r.date}>{formatDate(r.date)}</time>
+              {r.source && (
+                <>
+                  {' · '}
+                  <a href={r.source} target="_blank" rel="noopener noreferrer" class="link">
+                    {t('home.reviewSource')}
+                  </a>
+                </>
+              )}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
