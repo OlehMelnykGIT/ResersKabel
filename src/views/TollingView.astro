@@ -11,11 +11,10 @@ import Steps from '~/components/Steps.astro';
 import CtaBlock from '~/components/CtaBlock.astro';
 import type { Lang } from '~/i18n/utils';
 import { localizePath, useT } from '~/i18n/utils';
-import { getPage, getSite, telHref } from '~/lib/data';
+import { getPage, getSite, primaryPhone, telHref } from '~/lib/data';
 import { extractSections, sentenceCase } from '~/lib/extract';
 import { breadcrumbList, serviceSchema } from '~/lib/schema';
 import { withBrand } from '~/lib/seo';
-import { PRIMARY_PHONE_INDEX } from '~/config';
 
 interface Props {
   lang: Lang;
@@ -23,7 +22,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = useT(lang);
 const site = await getSite();
-const phone = site.phones[PRIMARY_PHONE_INDEX] ?? site.phones[0]!;
+const phone = primaryPhone(site);
 const path = '/pererobka';
 
 // Етапи переробки — з головної старого сайту («Переробка кабелю: від сировини до чистого металу»)

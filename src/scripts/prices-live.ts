@@ -67,22 +67,32 @@ const span = (cls: string, text: string) => {
   return s;
 };
 
+/** Класи як у розмітці: PriceTable (таблиця / картка), головна (темне тло). */
+const STYLES: Record<string, { num: string; unit: string; text: string }> = {
+  '': {
+    num: 'font-semibold text-graphite tabular',
+    unit: 'text-sm text-steel-ink',
+    text: 'font-semibold text-copper-ink',
+  },
+  card: {
+    num: 'font-display text-xl font-semibold text-graphite tabular',
+    unit: 'text-sm text-steel-ink',
+    text: 'font-display text-lg font-semibold text-copper-ink',
+  },
+  dark: {
+    num: 'font-display font-semibold text-copper-light tabular',
+    unit: 'text-sm text-steel',
+    text: 'font-display font-semibold text-copper-light',
+  },
+};
+
 function renderCell(cell: HTMLElement, item: LiveItem) {
   const p = formatPrice(item, lang);
-  const dark = cell.dataset.priceCell === 'dark';
+  const st = STYLES[cell.dataset.priceCell ?? ''] ?? STYLES['']!;
   if (p.isNumeric) {
-    cell.replaceChildren(
-      span(
-        dark ? 'font-display font-semibold text-copper-light tabular' : 'font-semibold text-graphite tabular',
-        p.value,
-      ),
-      document.createTextNode(' '),
-      span(dark ? 'text-sm text-steel' : 'text-sm text-steel-ink', p.unit),
-    );
+    cell.replaceChildren(span(st.num, p.value), document.createTextNode(' '), span(st.unit, p.unit));
   } else {
-    cell.replaceChildren(
-      span(dark ? 'font-display font-semibold text-copper-light' : 'font-semibold text-copper-ink', p.value),
-    );
+    cell.replaceChildren(span(st.text, p.value));
   }
 }
 

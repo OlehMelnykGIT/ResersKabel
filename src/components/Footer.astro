@@ -5,7 +5,7 @@ import CableLines from './CableLines.astro';
 import type { Lang } from '~/i18n/utils';
 import { localizePath, useT } from '~/i18n/utils';
 import { getNav } from '~/lib/nav';
-import { getSite, telHref, telegramHref, viberHref, whatsappHref } from '~/lib/data';
+import { getSite, primaryPhone, telHref, telegramHref, viberHref, whatsappHref } from '~/lib/data';
 import { getEntry } from 'astro:content';
 import { SCHEDULE_DAYS } from '~/config';
 
@@ -90,15 +90,13 @@ const socials = [
         {t('footer.contacts')}
       </p>
       <address class="mt-4 grid gap-3 not-italic">
-        {site.phones.map((p) => (
-          <a
-            href={telHref(p)}
-            class="flex items-center gap-3 font-semibold text-white tabular hover:text-copper-light"
-          >
-            <Icon name="lucide:phone" class="size-4 shrink-0 text-copper" aria-hidden="true" />
-            {p}
-          </a>
-        ))}
+        <a
+          href={telHref(primaryPhone(site))}
+          class="flex items-center gap-3 font-semibold text-white tabular hover:text-copper-light"
+        >
+          <Icon name="lucide:phone" class="size-4 shrink-0 text-copper" aria-hidden="true" />
+          {primaryPhone(site)}
+        </a>
         <a href={`mailto:${site.emails[0]}`} class="flex items-center gap-3 hover:text-copper-light">
           <Icon name="lucide:mail" class="size-4 shrink-0 text-copper" aria-hidden="true" />
           {site.emails[0]}

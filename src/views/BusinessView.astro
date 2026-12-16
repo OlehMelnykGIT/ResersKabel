@@ -12,11 +12,10 @@ import ServiceCard from '~/components/ServiceCard.astro';
 import CtaBlock from '~/components/CtaBlock.astro';
 import type { Lang } from '~/i18n/utils';
 import { localizePath, useT } from '~/i18n/utils';
-import { getServices, getSite, servicePath, shortText, telHref } from '~/lib/data';
+import { getServices, getSite, servicePath, shortText, primaryPhone, telHref } from '~/lib/data';
 import { SERVICE_ICONS } from '~/lib/icons';
 import { breadcrumbList, serviceSchema } from '~/lib/schema';
 import { withBrand } from '~/lib/seo';
-import { PRIMARY_PHONE_INDEX } from '~/config';
 import business from '../../content/business.json';
 
 interface Props {
@@ -26,7 +25,7 @@ const { lang } = Astro.props;
 const t = useT(lang);
 const site = await getSite();
 const services = await getServices();
-const phone = site.phones[PRIMARY_PHONE_INDEX] ?? site.phones[0]!;
+const phone = primaryPhone(site);
 const path = '/dlya-biznesu';
 const documents = (business.documents[lang] as string[]).map((d) => d.trim()).filter(Boolean);
 

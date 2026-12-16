@@ -5,6 +5,7 @@ import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import type { Lang } from '~/i18n/utils';
 import { localizePath } from '~/i18n/utils';
 import { plainText } from './sanitize';
+import { PRIMARY_PHONE_INDEX } from '~/config';
 
 export type Site = CollectionEntry<'site'>['data'];
 export type Service = CollectionEntry<'services'>['data'];
@@ -87,6 +88,8 @@ export const productPath = (slug: string, lang: Lang) => localizePath(`/products
 export const catalogPath = (lang: Lang) => localizePath('/categories/recycle-cable-equipment', lang);
 
 /* --------------------------------------------------------- контакти */
+/** Основний номер (src/config.ts → PRIMARY_PHONE_INDEX). Решта номерів — лише на сторінці «Контакти». */
+export const primaryPhone = (site: Site) => site.phones[PRIMARY_PHONE_INDEX] ?? site.phones[0]!;
 export const telHref = (phone: string) => `tel:+${phone.replace(/\D/g, '')}`;
 export const viberHref = (num: string) => `viber://chat?number=%2B${num.replace(/\D/g, '')}`;
 export const whatsappHref = (num: string) => `https://wa.me/${num.replace(/\D/g, '')}`;

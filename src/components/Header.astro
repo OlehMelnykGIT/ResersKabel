@@ -5,7 +5,7 @@ import LangSwitch from './LangSwitch.astro';
 import type { Lang } from '~/i18n/utils';
 import { localizePath, useT } from '~/i18n/utils';
 import { getNav } from '~/lib/nav';
-import { getSite, telHref, telegramHref, viberHref } from '~/lib/data';
+import { getSite, primaryPhone, telHref, telegramHref, viberHref } from '~/lib/data';
 import type { Alternates } from '~/lib/seo';
 
 interface Props {
@@ -19,7 +19,7 @@ const nav = await getNav(lang);
 const site = await getSite();
 const here = localizePath(currentPath, lang);
 const isCurrent = (href: string) => href === here;
-const phone = site.phones[0]!;
+const phone = primaryPhone(site);
 ---
 
 <header
@@ -171,12 +171,10 @@ const phone = site.phones[0]!;
         )}
       </ul>
       <div class="mt-8 grid gap-3">
-        {site.phones.map((p) => (
-          <a href={telHref(p)} class="flex items-center gap-3 text-lg font-semibold text-white tabular">
-            <Icon name="lucide:phone" class="size-5 text-copper" aria-hidden="true" />
-            {p}
-          </a>
-        ))}
+        <a href={telHref(phone)} class="flex items-center gap-3 text-lg font-semibold text-white tabular">
+          <Icon name="lucide:phone" class="size-5 text-copper" aria-hidden="true" />
+          {phone}
+        </a>
       </div>
       <div class="mt-6 flex flex-wrap gap-3">
         <a href={viberHref(site.socials.viber)} class="btn btn-viber btn-sm">

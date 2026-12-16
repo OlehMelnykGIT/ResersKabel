@@ -1,0 +1,78 @@
+---
+/**
+ * «Зараз працюємо» / «Відповімо о 08:00» біля кнопок зв'язку. Рахується в браузері за графіком
+ * (Europe/Kyiv). Не рендериться, поки HOURS_CONFIRMED = false (src/config.ts).
+ */
+import type { Lang } from '~/i18n/utils';
+import { useT } from '~/i18n/utils';
+import { getSite } from '~/lib/data';
+import { DAYS_BY_KEY, type Schedule } from '~/lib/schedule';
+import { HOURS_CONFIRMED, SCHEDULE_DAYS } from '~/config';
+
+interface Props {
+  lang: Lang;
+  theme?: 'light' | 'dark';
+  class?: string;
+}
+const { lang, theme = 'dark', class: cls } = Astro.props;
+const t = useT(lang);
+const site = await getSite();
+const schedule: Schedule = {
+  days: DAYS_BY_KEY[SCHEDULE_DAYS]!,
+  from: site.opening_hours.time_from,
+  to: site.opening_hours.time_to,
+};
+const k = 'schedule.status';
+const labels = {
+  open: t(`${k}.open`),
+  today: t(`${k}.today`),
+  tomorrow: t(`${k}.tomorrow`),
+  weekday: t(`${k}.weekday`),
+  days: [1, 2, 3, 4, 5, 6, 7].map((d) => t(`${k}.d${d}` as `${typeof k}.d1`)),
+};
+---
+
+{HOURS_CONFIRMED && (
+  <p
+    class:list={[
+      'inline-flex items-center gap-2 text-sm font-semibold',
+      theme === 'dark' ? 'text-white/85' : 'text-graphite',
+      cls,
+    ]}
+    data-work-status
+    data-schedule={JSON.stringify(schedule)}
+    data-labels={JSON.stringify(labels)}
+    hidden
+  >
+    <span class="size-2.5 rounded-full" data-dot aria-hidden="true"></span>
+    <span data-text></span>
+  </p>
+)}
+
+<script>
+  import { workStatus, type Schedule } from '~/lib/schedule';
+
+  interface Labels {
+    open: string;
+    today: string;
+    tomorrow: string;
+    weekday: string;
+    days: string[];
+  }
+  function render() {
+    for (const el of document.querySelectorAll<HTMLElement>('[data-work-status]')) {
+      const s = JSON.parse(el.dataset.schedule!) as Schedule;
+      const L = JSON.parse(el.dataset.labels!) as Labels;
+      const st = workStatus(new Date(), s);
+      const text = st.open
+        ? L.open
+        : L[st.when].replace('{time}', st.time).replace('{day}', L.days[st.weekday - 1] ?? '');
+      el.querySelector('[data-text]')!.textContent = text;
+      const dot = el.querySelector<HTMLElement>('[data-dot]')!;
+      dot.className = `size-2.5 rounded-full ${st.open ? 'bg-emerald-500' : 'bg-steel'}`;
+      el.hidden = false;
+    }
+  }
+  render();
+  setInterval(render, 60_000);
+</script>

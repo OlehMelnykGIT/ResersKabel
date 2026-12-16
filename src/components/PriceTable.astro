@@ -1,9 +1,13 @@
 ---
 /**
- * Таблиця прайсу однієї групи: <table> з <caption>, липкий заголовок, ціни tabular-nums.
+ * Прайс однієї групи.
+ *  • до 768 px — картки: назва, ціна великим, кнопка «Оцінити» (відкриває форму з уже вибраною групою);
+ *  • від 768 px — <table> з <caption>, липким заголовком і кнопкою «Оцінити» в кожному рядку.
+ * Обидва варіанти мають data-price-row (пошук) і data-price-id / data-price-cell (живе оновлення цін).
  */
+import { Icon } from 'astro-icon/components';
 import type { Lang } from '~/i18n/utils';
-import { useT } from '~/i18n/utils';
+import { localizePath, useT } from '~/i18n/utils';
 import { formatPrice } from '~/lib/price';
 import type { PriceItem } from '~/lib/prices-schema';
 
@@ -13,7 +17,7 @@ interface Props {
   caption: string;
   captionHref?: string;
   rows: PriceItem[];
-  /** Показувати caption візуально (на сторінці прайсу) чи лише для скрінрідерів */
+  /** Показувати назву групи візуально (на сторінці прайсу) чи лише для скрінрідерів */
   showCaption?: boolean;
   stickyTop?: string;
 }
@@ -27,66 +31,112 @@ const {
   stickyTop = 'top-16 lg:top-[76px]',
 } = Astro.props;
 const t = useT(lang);
+const formHref = `${localizePath('/contacts', lang)}#lead-form`;
+const items = rows.map((r) => ({ r, p: formatPrice(r, lang), name: r.name[lang] }));
 ---
 
 <div class="card overflow-clip" id={id} data-price-group>
-  <table class="w-full border-collapse text-left">
-    <caption
-      class:list={[showCaption ? 'border-b border-graphite/10 px-5 py-4 text-left sm:px-6' : 'sr-only']}
-    >
-      {showCaption && (
-        <span class="flex flex-wrap items-baseline justify-between gap-2">
-          <span class="font-display text-lg font-semibold text-graphite sm:text-xl">
-            {captionHref ? (
-              <a href={captionHref} class="hover:text-copper-ink hover:underline underline-offset-4">
-                {caption}
-              </a>
+  {showCaption && (
+    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-graphite/10 px-4 py-4 sm:px-6">
+      <h3 class="font-display text-lg font-semibold text-graphite sm:text-xl">
+        {captionHref ? (
+          <a href={captionHref} class="underline-offset-4 hover:text-copper-ink hover:underline">
+            {caption}
+          </a>
+        ) : (
+          caption
+        )}
+      </h3>
+      <span class="text-sm text-steel-ink">{t('price.count', { n: rows.length })}</span>
+    </div>
+  )}
+
+  <!-- Телефон: картки -->
+  <ul class="divide-y divide-graphite/8 md:hidden" aria-label={caption}>
+    {items.map(({ r, p, name }) => (
+      <li
+        class="flex items-center gap-3 px-4 py-3.5"
+        data-price-row
+        data-price-id={r.id}
+        data-name={name.toLocaleLowerCase(lang)}
+      >
+        <div class="min-w-0 flex-1">
+          <p class="font-medium text-graphite">{name}</p>
+          <p class="mt-0.5" data-price-cell="card">
+            {p.isNumeric ? (
+              <>
+                <span class="font-display text-xl font-semibold text-graphite tabular">{p.value}</span>{' '}
+                <span class="text-sm text-steel-ink">{p.unit}</span>
+              </>
             ) : (
-              caption
+              <span class="font-display text-lg font-semibold text-copper-ink">{p.value}</span>
             )}
-          </span>
-          <span class="text-sm text-steel-ink">{t('price.count', { n: rows.length })}</span>
-        </span>
-      )}
-      {!showCaption && caption}
-    </caption>
+          </p>
+        </div>
+        <a
+          href={formHref}
+          class="btn btn-outline btn-sm min-h-11 shrink-0 text-copper-ink"
+          data-open-lead
+          data-lead-group={r.group}
+          aria-label={`${t('price.estimate')}: ${name}`}
+        >
+          <Icon name="lucide:camera" class="size-4" aria-hidden="true" />
+          {t('price.estimate')}
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <!-- Від 768 px: таблиця -->
+  <table class="hidden w-full border-collapse text-left md:table">
+    <caption class="sr-only">{caption}</caption>
     <thead class:list={['sticky z-10 bg-paper-2', stickyTop]}>
       <tr class="text-sm text-steel-ink">
-        <th scope="col" class="px-5 py-3 font-semibold sm:px-6">
+        <th scope="col" class="px-6 py-3 font-semibold">
           {t('price.colName')}
         </th>
-        <th scope="col" class="px-5 py-3 text-right font-semibold sm:px-6">
+        <th scope="col" class="px-6 py-3 text-right font-semibold">
           {t('price.colPrice')}
+        </th>
+        <th scope="col" class="w-px px-6 py-3">
+          <span class="sr-only">{t('price.estimate')}</span>
         </th>
       </tr>
     </thead>
     <tbody class="divide-y divide-graphite/8">
-      {rows.map((r) => {
-        const p = formatPrice(r, lang);
-        const name = r.name[lang];
-        return (
-          <tr
-            class="transition-colors hover:bg-paper"
-            data-price-row
-            data-price-id={r.id}
-            data-name={name.toLocaleLowerCase(lang)}
-          >
-            <th scope="row" class="px-5 py-3.5 font-medium text-graphite sm:px-6">
-              {name}
-            </th>
-            <td class="px-5 py-3.5 text-right whitespace-nowrap sm:px-6" data-price-cell>
-              {p.isNumeric ? (
-                <>
-                  <span class="font-semibold text-graphite tabular">{p.value}</span>{' '}
-                  <span class="text-sm text-steel-ink">{p.unit}</span>
-                </>
-              ) : (
-                <span class="font-semibold text-copper-ink">{p.value}</span>
-              )}
-            </td>
-          </tr>
-        );
-      })}
+      {items.map(({ r, p, name }) => (
+        <tr
+          class="transition-colors hover:bg-paper"
+          data-price-row
+          data-price-id={r.id}
+          data-name={name.toLocaleLowerCase(lang)}
+        >
+          <th scope="row" class="px-6 py-3 font-medium text-graphite">
+            {name}
+          </th>
+          <td class="px-6 py-3 text-right whitespace-nowrap" data-price-cell>
+            {p.isNumeric ? (
+              <>
+                <span class="font-semibold text-graphite tabular">{p.value}</span>{' '}
+                <span class="text-sm text-steel-ink">{p.unit}</span>
+              </>
+            ) : (
+              <span class="font-semibold text-copper-ink">{p.value}</span>
+            )}
+          </td>
+          <td class="py-2 pr-4 pl-2 text-right">
+            <a
+              href={formHref}
+              class="btn btn-outline btn-sm min-h-10 text-copper-ink"
+              data-open-lead
+              data-lead-group={r.group}
+              aria-label={`${t('price.estimate')}: ${name}`}
+            >
+              {t('price.estimate')}
+            </a>
+          </td>
+        </tr>
+      ))}
     </tbody>
   </table>
 </div>

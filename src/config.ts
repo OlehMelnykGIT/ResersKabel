@@ -11,6 +11,13 @@
 export type ScheduleDays = 'mo-su' | 'mo-fr' | 'mo-sa';
 export const SCHEDULE_DAYS = 'mo-su' as ScheduleDays;
 
+/**
+ * Чи підтверджено графік. Поки false — статус «Зараз працюємо» / «Відповімо о 08:00»
+ * біля кнопок зв'язку не показується (графік у старому контенті суперечливий, TODO.md).
+ * Години — content/site.json → opening_hours.time_from / time_to, дні — SCHEDULE_DAYS.
+ */
+export const HOURS_CONFIRMED = false;
+
 /** Дні для Schema.org openingHoursSpecification. */
 export const SCHEDULE_SCHEMA_DAYS: Record<ScheduleDays, string[]> = {
   'mo-su': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],

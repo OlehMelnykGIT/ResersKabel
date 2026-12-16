@@ -21,6 +21,7 @@ import Reviews from '~/components/Reviews.astro';
 import LineVideo from '~/components/LineVideo.astro';
 import LegacyPicture from '~/components/LegacyPicture.astro';
 import PricesUpdated from '~/components/PricesUpdated.astro';
+import WorkStatus from '~/components/WorkStatus.astro';
 import type { Lang } from '~/i18n/utils';
 import { localizePath, useT } from '~/i18n/utils';
 import {
@@ -33,6 +34,7 @@ import {
   getSite,
   servicePath,
   shortText,
+  primaryPhone,
   telHref,
 } from '~/lib/data';
 import { type ExSection, extractSections, isCtaSection, sentenceCase } from '~/lib/extract';
@@ -40,7 +42,7 @@ import { formatNumber, formatPrice, minPrice } from '~/lib/price';
 import { homePrices, pricesFor } from '~/lib/prices';
 import { homeConfig } from '~/lib/home';
 import { SERVICE_ICONS } from '~/lib/icons';
-import { HOME_PRODUCTS, PRIMARY_PHONE_INDEX } from '~/config';
+import { HOME_PRODUCTS } from '~/config';
 import { cleanMeta } from '~/lib/seo';
 import { plainText } from '~/lib/sanitize';
 
@@ -50,7 +52,7 @@ interface Props {
 const { lang } = Astro.props;
 const t = useT(lang);
 const site = await getSite();
-const phone = site.phones[PRIMARY_PHONE_INDEX] ?? site.phones[0]!;
+const phone = primaryPhone(site);
 const page = await getPage('home');
 const text = page.i18n[lang];
 const hero = (await getHero('home'))!;
@@ -133,6 +135,7 @@ const recyclerImage = process.items.find((i) => i.img)?.img;
       {t('cta.call')}
     </a>
     <Fragment slot="after">
+      <WorkStatus lang={lang} class="mt-4" />
       <ul
         class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/90 sm:mt-8 sm:text-base"
         aria-label={t('home.factsLabel')}

@@ -3,9 +3,10 @@
 import { Icon } from 'astro-icon/components';
 import LeadForm from './LeadForm.astro';
 import CableLines from './CableLines.astro';
+import WorkStatus from './WorkStatus.astro';
 import type { Lang } from '~/i18n/utils';
 import { useT } from '~/i18n/utils';
-import { getSite, telHref, telegramHref, viberHref } from '~/lib/data';
+import { getSite, primaryPhone, telHref, telegramHref, viberHref } from '~/lib/data';
 import { sentenceCase } from '~/lib/extract';
 
 interface Props {
@@ -22,6 +23,7 @@ interface Props {
 const { lang, uid, eyebrow, title, text, product, material, clientType, id = 'lead-form' } = Astro.props;
 const t = useT(lang);
 const site = await getSite();
+const phone = primaryPhone(site);
 ---
 
 <section
@@ -40,17 +42,16 @@ const site = await getSite();
       </h2>
       {text && <p class="mt-5 max-w-xl text-lg text-white/75">{text}</p>}
       <div class="mt-8 grid max-w-md gap-3">
-        {site.phones.map((p) => (
-          <a
-            href={telHref(p)}
-            class="group flex items-center gap-4 rounded-xl border border-white/10 bg-anthracite px-5 py-4 transition-colors hover:border-copper"
-          >
-            <span class="flex size-10 items-center justify-center rounded-full bg-copper text-graphite">
-              <Icon name="lucide:phone-call" class="size-5" aria-hidden="true" />
-            </span>
-            <span class="font-display text-lg font-semibold tabular">{p}</span>
-          </a>
-        ))}
+        <WorkStatus lang={lang} />
+        <a
+          href={telHref(phone)}
+          class="group flex items-center gap-4 rounded-xl border border-white/10 bg-anthracite px-5 py-4 transition-colors hover:border-copper"
+        >
+          <span class="flex size-10 items-center justify-center rounded-full bg-copper text-graphite">
+            <Icon name="lucide:phone-call" class="size-5" aria-hidden="true" />
+          </span>
+          <span class="font-display text-lg font-semibold tabular">{phone}</span>
+        </a>
         <div class="flex flex-wrap gap-3 pt-1">
           <a href={viberHref(site.socials.viber)} class="btn btn-viber">
             <Icon name="lucide:message-circle" class="size-5" aria-hidden="true" />
