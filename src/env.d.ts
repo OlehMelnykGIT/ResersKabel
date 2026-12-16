@@ -1,0 +1,14 @@
+/// <reference types="astro/client" />
+
+interface ImportMetaEnv {
+  /** URL web app Google Apps Script (заявки + ціни). Порожньо — тестовий режим форми. Не секрет. */
+  readonly PUBLIC_GAS_URL?: string;
+  /** 1 — збирати службові сторінки /dev/* (лише для локальної перевірки). */
+  readonly PUBLIC_DEV_PAGES?: string;
+  /** Ключ сайту Cloudflare Turnstile (необов'язково). Секретний ключ — лише в Script Properties. */
+  readonly PUBLIC_TURNSTILE_SITEKEY?: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}

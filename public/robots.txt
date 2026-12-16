@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /dev/
-Disallow: /api/
 
 Sitemap: https://resurskabel.com.ua/sitemap-index.xml

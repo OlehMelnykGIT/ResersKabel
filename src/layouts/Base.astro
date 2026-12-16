@@ -140,5 +140,8 @@ const consentDefault = `window.dataLayer=window.dataLayer||[];function gtag(){da
     <MobileCTA lang={lang} />
     <LeadModal lang={lang} product={leadProduct} material={leadMaterial} />
     <CookieBanner lang={lang} gaId={site.google_tag_id} />
+    <script>
+      import '~/scripts/analytics';
+    </script>
   </body>
 </html>

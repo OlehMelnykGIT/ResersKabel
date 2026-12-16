@@ -20,7 +20,10 @@
     "test:apache": "tsx scripts/build-htaccess.ts && bash scripts/test-apache.sh",
     "build:vercel": "astro build && tsx scripts/prune-assets.ts",
     "build:hosting": "npm run build && tsx scripts/build-htaccess.ts && npm run test:apache",
-    "gen:vercel": "tsx scripts/build-vercel.ts"
+    "gen:vercel": "tsx scripts/build-vercel.ts",
+    "test:e2e": "playwright test",
+    "test:gas": "node --test tests/apps-script/*.test.mjs",
+    "test": "npm run test:gas && npm run test:e2e"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
@@ -39,6 +42,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
     "@types/sanitize-html": "^2.16.2",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",

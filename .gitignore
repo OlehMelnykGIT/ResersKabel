@@ -5,8 +5,10 @@ dist/
 .env
 .env.*
 !.env.example
-lead-config.php
 *.log
 .vscode/*
 !.vscode/extensions.json
 .venv-fonts/
+test-results/
+playwright-report/
+.env

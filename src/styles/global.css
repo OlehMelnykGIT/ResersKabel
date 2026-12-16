@@ -218,6 +218,48 @@
   .btn-viber:hover {
     background: #544a99;
   }
+  .btn-whatsapp {
+    background: #075e54;
+    color: #fff;
+  }
+  .btn-whatsapp:hover {
+    background: #054d45;
+  }
+
+  /* ---------------------------------------------------------- форма заявки */
+  .field-error {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-danger);
+  }
+  .dark .field-error:not(.light .field-error) {
+    color: #ff9b8a;
+  }
+  .field[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+  .form-error {
+    border-radius: 0.5rem;
+    background: rgb(194 65 45 / 0.1);
+    padding: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-danger);
+  }
+  .dark .form-error:not(.light .form-error) {
+    color: #ff9b8a;
+  }
+  /* Кроки: без JS видно все; з JS — крок 2 лише після «Далі» */
+  html:not(.js) .lead-js-only {
+    display: none !important;
+  }
+  .js .lead-form[data-steps]:not([data-current='2']) [data-step='2'],
+  .js .lead-form[data-steps][data-current='2'] [data-step='1'] {
+    display: none;
+  }
+  html:not(.js) .lead-step-title {
+    display: none;
+  }
 
   .link {
     color: var(--color-copper-ink);
@@ -261,6 +303,8 @@
     background: var(--color-white);
     color: var(--color-ink);
     font: inherit;
+    /* ≥ 16 px — інакше iOS збільшує сторінку при фокусі */
+    font-size: max(1rem, 16px);
     transition:
       border-color 0.15s,
       box-shadow 0.15s;

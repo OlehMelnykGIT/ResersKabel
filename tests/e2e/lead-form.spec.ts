@@ -1,0 +1,164 @@
+import { test, expect, type Page, type Locator } from '@playwright/test';
+import sharp from 'sharp';
+
+/**
+ * Форма заявки (src/components/LeadForm.astro + src/scripts/lead-form.ts).
+ * Збірка без PUBLIC_GAS_URL → тестовий режим. Для «бойової» відправки endpoint підміняється
+ * на мок (https://gas.test/exec), запит перехоплюється через page.route.
+ */
+const MOCK = 'https://gas.test/exec';
+
+/** Форма в тілі сторінки (не в модальному вікні) */
+const pageForm = (page: Page): Locator => page.locator('main [data-lead-form][data-steps]').first();
+
+async function bigJpeg(): Promise<Buffer> {
+  // 4000×3000 з шумом — щоб JPEG вийшов великим і стиснення було видно
+  const w = 4000;
+  const h = 3000;
+  const raw = Buffer.alloc(w * h * 3);
+  for (let i = 0; i < raw.length; i++) raw[i] = (i * 2654435761) % 251;
+  return sharp(raw, { raw: { width: w, height: h, channels: 3 } })
+    .jpeg({ quality: 95 })
+    .toBuffer();
+}
+
+test.describe('Форма заявки', () => {
+  test('два кроки, помилка телефону під полем, тестовий режим', async ({ page }) => {
+    const logs: string[] = [];
+    page.on('console', (m) => logs.push(m.text()));
+    await page.goto('/price');
+    const form = pageForm(page);
+    await form.scrollIntoViewIfNeeded();
+
+    // Крок 1 видно, крок 2 — ні
+    await expect(form.locator('select[name=group]')).toBeVisible();
+    await expect(form.locator('input[name=phone]')).toBeHidden();
+    await form.locator('select[name=group]').selectOption('pryiom-kabeliu');
+    await form.locator('input[name=weight]').fill('300 кг');
+    await form.locator('[data-next]').click();
+
+    // Крок 2
+    const phone = form.locator('input[name=phone]');
+    await expect(phone).toBeVisible();
+    await expect(form.locator('select[name=group]')).toBeHidden();
+    await expect(phone).toHaveCSS('font-size', '16px');
+
+    // Порожній телефон → текст помилки під полем, прив'язаний через aria-describedby
+    await form.locator('[data-submit]').click();
+    const err = form.locator('[data-phone-error]');
+    await expect(err).toBeVisible();
+    await expect(err).toHaveText('Вкажіть номер телефону');
+    await expect(phone).toHaveAttribute('aria-invalid', 'true');
+    const errId = await err.getAttribute('id');
+    await expect(phone).toHaveAttribute('aria-describedby', new RegExp(`\\b${errId}\\b`));
+
+    // Неповний номер
+    await phone.fill('067123');
+    await form.locator('[data-submit]').click();
+    await expect(err).toContainText('+38 (0XX) XXX XX XX');
+
+    // Компанія → з'являється поле назви
+    await expect(form.locator('input[name=company]')).toBeHidden();
+    await form.locator('input[name=clientType][value=company]').check();
+    await expect(form.locator('input[name=company]')).toBeVisible();
+
+    // Коректний номер → тестовий режим (PUBLIC_GAS_URL не задано)
+    await phone.fill('');
+    await phone.pressSequentially('671234567');
+    await expect(phone).toHaveValue('+38 (067) 123 45 67');
+    await expect(err).toBeHidden();
+    await form.locator('[data-submit]').click();
+    await expect(form.locator('[data-success]')).toContainText('Тестовий режим');
+    expect(logs.some((l) => l.includes('[Тестовий режим]'))).toBe(true);
+  });
+
+  test('відправка в Apps Script: text/plain JSON, стиснення фото, UTM', async ({ page }) => {
+    let body: Record<string, unknown> | null = null;
+    let contentType = '';
+    await page.route(`${MOCK}**`, async (route) => {
+      contentType = route.request().headers()['content-type'] ?? '';
+      body = JSON.parse(route.request().postData() ?? '{}') as Record<string, unknown>;
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
+    });
+
+    await page.goto('/?utm_source=google&utm_medium=cpc&utm_campaign=kabel');
+    await page.goto('/price'); // UTM першого входу має зберегтись між сторінками
+    const form = pageForm(page);
+    await form.evaluate((f, url) => ((f as HTMLFormElement).dataset.endpoint = url), MOCK);
+
+    await form.locator('select[name=group]').selectOption('pryiom-kolorovykh-metaliv');
+    const original = await bigJpeg();
+    await form
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'kabel.jpg', mimeType: 'image/jpeg', buffer: original });
+    await expect(form.locator('[data-photos-label]')).toContainText('1');
+    await form.locator('input[name=city]').fill('Бровари');
+    await form.locator('input[name=pickup][value=yes]').check();
+    await form.locator('[data-next]').click();
+    await form.locator('input[name=phone]').pressSequentially('0501112233');
+    await form.locator('input[name=name]').fill('Олег');
+    await form.locator('[data-submit]').click();
+
+    await expect(form.locator('[data-success]')).toContainText('Дякуємо');
+    expect(contentType).toContain('text/plain');
+    const b = body as unknown as {
+      phone: string;
+      group: string;
+      groupName: string;
+      city: string;
+      pickup: string;
+      utm_source: string;
+      utm_campaign: string;
+      lang: string;
+      page: string;
+      photos: { name: string; type: string; size: number; data: string }[];
+    };
+    expect(b.phone).toBe('+38 (050) 111 22 33');
+    expect(b.group).toBe('pryiom-kolorovykh-metaliv');
+    expect(b.groupName).toBeTruthy();
+    expect(b.city).toBe('Бровари');
+    expect(b.pickup).toBe('yes');
+    expect(b.utm_source).toBe('google');
+    expect(b.utm_campaign).toBe('kabel');
+    expect(b.lang).toBe('uk');
+    expect(b.page).toBe('/price');
+
+    // Фото стиснуте: довша сторона ≤ 1600 px, JPEG, менше за оригінал
+    expect(b.photos).toHaveLength(1);
+    const img = Buffer.from(b.photos[0]!.data, 'base64');
+    const meta = await sharp(img).metadata();
+    expect(meta.format).toBe('jpeg');
+    expect(Math.max(meta.width ?? 0, meta.height ?? 0)).toBeLessThanOrEqual(1600);
+    expect(img.length).toBeLessThan(original.length);
+  });
+
+  test('помилка сервера — повідомлення без перезавантаження', async ({ page }) => {
+    await page.route(`${MOCK}**`, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: '{"ok":false,"error":"rate_limited"}',
+      }),
+    );
+    await page.goto('/ru/price');
+    const form = pageForm(page);
+    await form.evaluate((f, url) => ((f as HTMLFormElement).dataset.endpoint = url), MOCK);
+    await form.locator('[data-next]').click();
+    await form.locator('input[name=phone]').pressSequentially('671234567');
+    await form.locator('[data-submit]').click();
+    await expect(form.locator('[data-form-error]')).toBeVisible();
+    await expect(form.locator('[data-form-error]')).toContainText('Не удалось');
+    await expect(page).toHaveURL(/\/ru\/price$/);
+  });
+
+  test('без JavaScript усі поля видно одразу', async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto('/price');
+    const form = pageForm(page);
+    await expect(form.locator('select[name=group]')).toBeVisible();
+    await expect(form.locator('input[name=phone]')).toBeVisible();
+    await expect(form.locator('[data-next]')).toBeHidden();
+    await ctx.close();
+  });
+});

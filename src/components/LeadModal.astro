@@ -2,6 +2,7 @@
 /**
  * Модальне вікно з формою «Оцінити за фото». Відкривається будь-яким елементом з [data-open-lead]
  * (це звичайні посилання на /contacts#lead-form — без JS працюють як перехід).
+ * data-lead-group="<slug послуги>" — одразу вибрати групу у формі.
  */
 import { Icon } from 'astro-icon/components';
 import LeadForm from './LeadForm.astro';
@@ -48,8 +49,16 @@ const t = useT(lang);
       if (!trigger) return;
       e.preventDefault();
       opener = trigger;
+      // Кнопка «Оцінити» біля позиції прайсу передає групу: data-lead-group="pryiom-kabeliu"
+      const group = trigger.dataset.leadGroup;
+      const select = dialog.querySelector<HTMLSelectElement>('select[name=group]');
+      if (select && group) select.value = group;
+      const form = dialog.querySelector<HTMLFormElement>('[data-lead-form]');
+      if (form?.hasAttribute('data-steps') && !form.querySelector('[data-success][data-state]')) {
+        form.dataset.current = '1';
+      }
       dialog.showModal();
-      dialog.querySelector<HTMLInputElement>('input[name=name]')?.focus();
+      dialog.querySelector<HTMLElement>('select[name=group], input[name=phone]')?.focus();
     });
     dialog.querySelector('[data-close-lead]')?.addEventListener('click', () => dialog.close());
     dialog.addEventListener('click', (e) => {

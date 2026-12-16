@@ -61,9 +61,6 @@ RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,NE]
 
-# --- 2. API форми: без переписування ----------------------------------------
-RewriteRule ^api/ - [L]
-
 # --- 3. Головна RU: канонічна адреса /ru/ (як на старому сайті) -----------
 RewriteRule ^ru$ https://%{HTTP_HOST}/ru/ [R=301,L]
 RewriteRule ^ru/$ /ru.html [L]

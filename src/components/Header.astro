@@ -22,7 +22,10 @@ const isCurrent = (href: string) => href === here;
 const phone = site.phones[0]!;
 ---
 
-<header class="dark sticky top-0 z-50 border-b border-white/8 bg-graphite/95 text-white backdrop-blur supports-[backdrop-filter]:bg-graphite/85">
+<header
+  data-loc="header"
+  class="dark sticky top-0 z-50 border-b border-white/8 bg-graphite/95 text-white backdrop-blur supports-[backdrop-filter]:bg-graphite/85"
+>
   <div class="container-site flex h-16 items-center gap-4 lg:h-[76px]">
     <Logo lang={lang} />
 

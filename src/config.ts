@@ -18,8 +18,12 @@ export const SCHEDULE_SCHEMA_DAYS: Record<ScheduleDays, string[]> = {
   'mo-sa': ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
 };
 
-/** Ендпоінт форми заявки (PHP на хостингу, public/api/lead.php). */
-export const LEAD_ENDPOINT = '/api/lead.php';
+/**
+ * Бекенд — Google Apps Script web app (заявки, ціни). URL не секретний.
+ * Порожньо — тестовий режим: форма нічого не надсилає, ціни — з content/prices.json.
+ */
+export const GAS_URL = (import.meta.env.PUBLIC_GAS_URL ?? '').trim();
+export const TURNSTILE_SITEKEY = (import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? '').trim();
 
 /** Позиції для міні-прайсу на головній: [slug послуги, індекс позиції в prices[]]. */
 export const POPULAR_PRICES: [string, number][] = [

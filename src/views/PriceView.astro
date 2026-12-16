@@ -254,7 +254,16 @@ const description = await descriptionFor('page:price', lang, text.description);
         select(key, true);
       });
     }
-    search.addEventListener('input', apply);
+    let searchTimer = 0;
+    search.addEventListener('input', () => {
+      apply();
+      // GA4 (лише за згоди): пошуковий запит — раз, коли людина перестала друкувати
+      clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(() => {
+        const q = search.value.trim();
+        if (q.length >= 2) window.rkTrack?.('price_search', { search_term: q.slice(0, 60) });
+      }, 1200);
+    });
 
     const fromHash = location.hash.slice(1);
     if (fromHash && tabs.some((t) => t.dataset.tab === fromHash)) select(fromHash, false);
