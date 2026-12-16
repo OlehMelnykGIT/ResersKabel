@@ -73,7 +73,6 @@ const routes = [
 
 const config = {
   $schema: 'https://openapi.vercel.sh/vercel.json',
-  _comment: 'Згенеровано scripts/build-vercel.ts з scripts/redirects.ts — не редагуйте вручну.',
   framework: 'astro',
   buildCommand: 'npm run build:vercel',
   outputDirectory: 'dist',
