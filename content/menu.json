@@ -22,12 +22,12 @@
     "sort": 1,
     "i18n": {
       "uk": {
-        "name": "Прийомка кабелю",
+        "name": "Прийом кабелю",
         "link": "/service/pryiom-kabeliu",
         "description": ""
       },
       "ru": {
-        "name": "Приемка кабеля",
+        "name": "Прием кабеля",
         "link": "/ru/service/pryiom-kabeliu",
         "description": ""
       }
@@ -39,12 +39,12 @@
     "sort": 1,
     "i18n": {
       "uk": {
-        "name": "Прийомка електродвигунів",
+        "name": "Прийом електродвигунів",
         "link": "/service/pryiom-elektrodvyhuniv",
         "description": ""
       },
       "ru": {
-        "name": "Приемка электродвигателей",
+        "name": "Прием электродвигателей",
         "link": "/ru/service/pryiom-elektrodvyhuniv",
         "description": ""
       }
@@ -73,12 +73,12 @@
     "sort": 3,
     "i18n": {
       "uk": {
-        "name": "Прийомка трансформаторів",
+        "name": "Прийом трансформаторів",
         "link": "/service/pryiom-transformatoriv",
         "description": ""
       },
       "ru": {
-        "name": "Приемка трансформаторов",
+        "name": "Прием трансформаторов",
         "link": "/ru/service/pryiom-transformatoriv",
         "description": ""
       }
@@ -112,7 +112,7 @@
         "description": ""
       },
       "ru": {
-        "name": "О Нас",
+        "name": "О нас",
         "link": "/ru/about",
         "description": ""
       }
@@ -124,12 +124,12 @@
     "sort": 5,
     "i18n": {
       "uk": {
-        "name": "Прийомка кольорових металів",
+        "name": "Прийом кольорових металів",
         "link": "/service/pryiom-kolorovykh-metaliv",
         "description": ""
       },
       "ru": {
-        "name": "Приемка цветных металлов",
+        "name": "Прием цветных металлов",
         "link": "/ru/service/pryiom-kolorovykh-metaliv",
         "description": ""
       }
@@ -175,12 +175,12 @@
     "sort": 7,
     "i18n": {
       "uk": {
-        "name": "Прийомка електротехнічного брухту",
+        "name": "Прийом електротехнічного брухту",
         "link": "/service/pryiom-elektrotekhnichnoho-brukhtu",
         "description": ""
       },
       "ru": {
-        "name": "Приемка электротехнического лома",
+        "name": "Прием электротехнического лома",
         "link": "ru/service/pryiom-elektrotekhnichnoho-brukhtu",
         "description": ""
       }

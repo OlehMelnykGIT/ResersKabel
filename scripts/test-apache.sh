@@ -18,6 +18,7 @@ trap '"$HTTPD" -f "$TMP/httpd.conf" -k stop >/dev/null 2>&1 || true; rm -rf "$TM
 
 # macOS не дає httpd читати ~/Desktop тощо — копіюємо dist у тимчасову папку
 cp -R "$ROOT/dist" "$TMP/www"
+[ -f "$TMP/www/.htaccess" ] || { echo "test-apache: немає dist/.htaccess (npm run test:apache генерує його сам)"; exit 1; }
 mkdir -p "$TMP/logs"
 cat > "$TMP/httpd.conf" <<EOF
 ServerRoot "$TMP"
@@ -91,6 +92,10 @@ expect /services/all 301 /
 expect /products/kabel-vvg-3x2-5 301 /service/pryiom-kabeliu
 expect /products/nevidomyi-tovar 301 /categories/recycle-cable-equipment
 expect /products/vibratsiynyy-stil-dlya-rozdilennya-kabelnoyi-sumishi 301 /categories/recycle-cable-equipment
+expect /ru/ 200
+expect /sitemap.xml 301 /sitemap-index.xml
+expect /sitemap-index.xml 200
+expect /dev/styleguide 404
 expect /nema-takoi-storinky 404
 expect /service 404
 expect /.htaccess 403

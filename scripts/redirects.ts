@@ -88,7 +88,10 @@ export function buildRedirects(): Redirect[] {
     });
   }
 
-  // 4. Сторінка «всі послуги» більше не існує → головна
+  // 4. Карта сайту: старий сайт віддавав /sitemap.xml — його знає Search Console
+  add('sitemap.xml', '/sitemap-index.xml', 'стара адреса карти сайту');
+
+  // 5. Сторінка «всі послуги» більше не існує → головна
   add('services/all', '/', 'services/all → головна');
   add('ru/services/all', '/ru/', 'services/all (ru) → головна');
   add('services', '/', 'services → головна');

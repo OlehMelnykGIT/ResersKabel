@@ -1,18 +1,560 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "_comment": "Згенеровано scripts/build-vercel.ts з scripts/redirects.ts — не редагуйте вручну.",
   "framework": "astro",
-  "buildCommand": "npm run build:fast",
+  "buildCommand": "npm run build:vercel",
   "outputDirectory": "dist",
-  "cleanUrls": true,
-  "trailingSlash": false,
-  "headers": [
+  "routes": [
     {
-      "source": "/(.*)",
-      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+      "src": "^/(.*)$",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Frame-Options": "SAMEORIGIN"
+      },
+      "continue": true
     },
     {
-      "source": "/_astro/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "src": "^/_astro/(.*)$",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/(\\.[^/]*|.*\\.(md|ts|log))$",
+      "status": 404,
+      "dest": "/404.html"
+    },
+    {
+      "src": "^/ru$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/"
+      }
+    },
+    {
+      "src": "^/ru/$",
+      "dest": "/ru.html"
+    },
+    {
+      "src": "^/ru/404/?$",
+      "status": 404,
+      "dest": "/ru/404.html"
+    },
+    {
+      "src": "^/404/?$",
+      "status": 404,
+      "dest": "/404.html"
+    },
+    {
+      "src": "^/index\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "src": "^/ru\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/"
+      }
+    },
+    {
+      "src": "^/(.+)\\.html$",
+      "status": 301,
+      "headers": {
+        "Location": "/$1"
+      }
+    },
+    {
+      "src": "^/categories/(?:kabel|kolorovyy-metal|elektrodvyhuny|transformatory|price-[a-z0-9-]+)/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/price"
+      }
+    },
+    {
+      "src": "^/ru/categories/(?:kabel|kolorovyy-metal|elektrodvyhuny|transformatory|price-[a-z0-9-]+)/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/price"
+      }
+    },
+    {
+      "src": "^/categories/obladnannya/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/ru/categories/obladnannya/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/kabel/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/price"
+      }
+    },
+    {
+      "src": "^/ru/kabel/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/price"
+      }
+    },
+    {
+      "src": "^/kolorovyy-metal/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/price"
+      }
+    },
+    {
+      "src": "^/ru/kolorovyy-metal/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/price"
+      }
+    },
+    {
+      "src": "^/elektrodvyhuny/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/price"
+      }
+    },
+    {
+      "src": "^/ru/elektrodvyhuny/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/price"
+      }
+    },
+    {
+      "src": "^/transformatory/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/price"
+      }
+    },
+    {
+      "src": "^/ru/transformatory/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/price"
+      }
+    },
+    {
+      "src": "^/ru/services/obladnannya/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/services/obladnannya/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/services/service/pryiom-kabeliu/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/service/pryiom-kabeliu"
+      }
+    },
+    {
+      "src": "^/ru/services/service/pryiom-kabeliu/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/service/pryiom-kabeliu"
+      }
+    },
+    {
+      "src": "^/services/service/pryiom-transformatoriv/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/service/pryiom-transformatoriv"
+      }
+    },
+    {
+      "src": "^/ru/services/service/pryiom-transformatoriv/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/service/pryiom-transformatoriv"
+      }
+    },
+    {
+      "src": "^/services/service/pryiom-elektrodvyhuniv/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/service/pryiom-elektrodvyhuniv"
+      }
+    },
+    {
+      "src": "^/ru/services/service/pryiom-elektrodvyhuniv/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/service/pryiom-elektrodvyhuniv"
+      }
+    },
+    {
+      "src": "^/services/service/pryiom-kolorovykh-metaliv/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/service/pryiom-kolorovykh-metaliv"
+      }
+    },
+    {
+      "src": "^/ru/services/service/pryiom-kolorovykh-metaliv/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/service/pryiom-kolorovykh-metaliv"
+      }
+    },
+    {
+      "src": "^/services/service/pryiom-elektrotekhnichnoho-brukhtu/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/service/pryiom-elektrotekhnichnoho-brukhtu"
+      }
+    },
+    {
+      "src": "^/ru/services/service/pryiom-elektrotekhnichnoho-brukhtu/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/service/pryiom-elektrotekhnichnoho-brukhtu"
+      }
+    },
+    {
+      "src": "^/services/categories/recycle-cable-equipment/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/ru/services/categories/recycle-cable-equipment/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/ru/services/ru/service/pryiom-kabeliu/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/service/pryiom-kabeliu"
+      }
+    },
+    {
+      "src": "^/ru/services/ru/service/pryiom-transformatoriv/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/service/pryiom-transformatoriv"
+      }
+    },
+    {
+      "src": "^/ru/services/ru/service/pryiom-elektrodvyhuniv/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/service/pryiom-elektrodvyhuniv"
+      }
+    },
+    {
+      "src": "^/ru/services/ru/service/pryiom-kolorovykh-metaliv/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/service/pryiom-kolorovykh-metaliv"
+      }
+    },
+    {
+      "src": "^/ru/services/ru/service/pryiom-elektrotekhnichnoho-brukhtu/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/service/pryiom-elektrotekhnichnoho-brukhtu"
+      }
+    },
+    {
+      "src": "^/ru/services/ru/categories/recycle-cable-equipment/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/obladnannya/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/ru/obladnannya/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/service/drobarka-kabelyu/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/ru/service/drobarka-kabelyu/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/service/mashyna-en23/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/ru/service/mashyna-en23/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/service/mashyna-en21/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/ru/service/mashyna-en21/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/service/mashyna-en120-p2/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/ru/service/mashyna-en120-p2/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/service/mashyna-en120m/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/ru/service/mashyna-en120m/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/service/vibroseparatsiynyy-stil/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/ru/service/vibroseparatsiynyy-stil/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/products/vibratsiynyy-stil-dlya-rozdilennya-kabelnoyi-sumishi/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/ru/products/vibratsiynyy-stil-dlya-rozdilennya-kabelnoyi-sumishi/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/products/drobarka-dlya-pererobky-kabeliv-ta-provodiv/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/ru/products/drobarka-dlya-pererobky-kabeliv-ta-provodiv/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/products/kabel[a-z0-9-]*/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/service/pryiom-kabeliu"
+      }
+    },
+    {
+      "src": "^/ru/products/kabel[a-z0-9-]*/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/service/pryiom-kabeliu"
+      }
+    },
+    {
+      "src": "^/products/provod[a-z0-9-]*/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/service/pryiom-kabeliu"
+      }
+    },
+    {
+      "src": "^/ru/products/provod[a-z0-9-]*/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/service/pryiom-kabeliu"
+      }
+    },
+    {
+      "src": "^/products/elektrodvyhun[a-z0-9-]*/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/service/pryiom-elektrodvyhuniv"
+      }
+    },
+    {
+      "src": "^/ru/products/elektrodvyhun[a-z0-9-]*/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/service/pryiom-elektrodvyhuniv"
+      }
+    },
+    {
+      "src": "^/products/dvyhun[a-z0-9-]*/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/service/pryiom-elektrodvyhuniv"
+      }
+    },
+    {
+      "src": "^/ru/products/dvyhun[a-z0-9-]*/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/service/pryiom-elektrodvyhuniv"
+      }
+    },
+    {
+      "src": "^/products/transformator[a-z0-9-]*/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/service/pryiom-transformatoriv"
+      }
+    },
+    {
+      "src": "^/ru/products/transformator[a-z0-9-]*/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/service/pryiom-transformatoriv"
+      }
+    },
+    {
+      "src": "^/sitemap\\.xml/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/sitemap-index.xml"
+      }
+    },
+    {
+      "src": "^/services/all/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "src": "^/ru/services/all/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/"
+      }
+    },
+    {
+      "src": "^/services/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/"
+      }
+    },
+    {
+      "src": "^/ru/services/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/ru/"
+      }
+    },
+    {
+      "src": "^/(?!ru/$)(.+)/$",
+      "status": 301,
+      "headers": {
+        "Location": "/$1"
+      }
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "^/(.+)$",
+      "dest": "/$1.html",
+      "check": true
+    },
+    {
+      "src": "^/(ru/)?products/[^/.]+/?$",
+      "status": 301,
+      "headers": {
+        "Location": "/$1categories/recycle-cable-equipment"
+      }
+    },
+    {
+      "src": "^/ru/.*$",
+      "status": 404,
+      "dest": "/ru/404.html"
+    },
+    {
+      "src": "^/.*$",
+      "status": 404,
+      "dest": "/404.html"
     }
   ]
 }

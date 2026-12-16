@@ -30,9 +30,35 @@ export async function getService(slug: string): Promise<Service> {
   return e.data;
 }
 
+/** «9600–10400 КГ/ДЕНЬ» → «9600–10400 кг/день»: капс зі старого сайту не показуємо. */
+export const fixCaps = (s: string) =>
+  s.replace(/КГ\s*\/\s*(ДЕНЬ|ГОД|Ч)(?!\p{L})/gu, (_, u: string) => `кг/${u.toLocaleLowerCase('uk')}`);
+
 /** Лише опубліковані машини (is_published: false — не показуються і не генеруються). */
 export async function getProducts(): Promise<Product[]> {
-  return (await getCollection('products', (e) => e.data.is_published)).map((e) => e.data).sort(bySort);
+  return (await getCollection('products', (e) => e.data.is_published))
+    .map((e) => {
+      const d = e.data;
+      const i18n = Object.fromEntries(
+        (['uk', 'ru'] as const).map((l) => [
+          l,
+          {
+            ...d.i18n[l],
+            name: fixCaps(d.i18n[l].name),
+            h1: fixCaps(d.i18n[l].h1),
+            title: fixCaps(d.i18n[l].title),
+          },
+        ]),
+      ) as Product['i18n'];
+      return { ...d, i18n };
+    })
+    .sort(bySort);
+}
+
+/** Короткий <title> товару (content/seo_titles.json), інакше — title з products.json. */
+export async function productTitle(p: Product, lang: Lang): Promise<string> {
+  const e = await getEntry('seoTitles', `product:${p.slug}`);
+  return e ? e.data[lang] : p.i18n[lang].title;
 }
 
 export async function getPage(slug: string): Promise<PageData> {

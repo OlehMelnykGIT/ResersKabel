@@ -9,15 +9,18 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro check && astro build && tsx scripts/prune-assets.ts && tsx scripts/build-htaccess.ts && tsx scripts/check-urls.ts",
-    "build:fast": "astro build && tsx scripts/prune-assets.ts && tsx scripts/build-htaccess.ts",
+    "build": "astro check && astro build && tsx scripts/prune-assets.ts && tsx scripts/build-vercel.ts --check && tsx scripts/check-urls.ts",
+    "build:fast": "astro build && tsx scripts/prune-assets.ts",
     "preview": "astro preview",
     "check": "astro check",
     "check:urls": "tsx scripts/check-urls.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:apache": "bash scripts/test-apache.sh"
+    "test:apache": "tsx scripts/build-htaccess.ts && bash scripts/test-apache.sh",
+    "build:vercel": "astro build && tsx scripts/prune-assets.ts",
+    "build:hosting": "npm run build && tsx scripts/build-htaccess.ts && npm run test:apache",
+    "gen:vercel": "tsx scripts/build-vercel.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",

@@ -4,7 +4,7 @@
  *     або має 301-редірект на сторінку, яка існує;
  *  2. кожна ціль редіректу існує;
  *  3. усі внутрішні посилання (href="/…") у dist/*.html ведуть на існуючі файли або редіректи;
- *  4. dist/.htaccess згенеровано.
+ *  4. у dist/ немає службових сторінок /dev.
  * Друкує звіт; код виходу 1, якщо є помилки.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -99,9 +99,9 @@ for (const [href, files] of broken) {
   errors.push(`Бите посилання ${href} (у ${[...files].slice(0, 3).join(', ')}${files.size > 3 ? '…' : ''})`);
 }
 
-// 4. .htaccess
-if (!existsSync(join(DIST, '.htaccess')))
-  errors.push('dist/.htaccess не згенеровано (scripts/build-htaccess.ts)');
+// 4. Службові сторінки не потрапляють у продакшн
+if (existsSync(join(DIST, 'dev')))
+  errors.push('dist/dev існує — службові сторінки потрапили в збірку (PUBLIC_DEV_PAGES?)');
 
 console.log('check-urls: адреси старого сайту');
 console.log(rows.join('\n'));

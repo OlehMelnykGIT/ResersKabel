@@ -98,13 +98,10 @@ const first = list[0]!;
         </button>
       </div>
       <div class="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-6 sm:px-16">
-        <img
-          src=""
-          alt={alt}
-          class="max-h-full max-w-full rounded-lg bg-white object-contain"
-          data-lightbox-img
-          decoding="async"
-        />
+        {/* <img> створюється скриптом при відкритті — без порожнього src (зайвого запиту) */}
+        <template data-lightbox-tpl>
+          <img alt={alt} class="max-h-full max-w-full rounded-lg bg-white object-contain" decoding="async" />
+        </template>
         {list.length > 1 && (
           <>
             <button
@@ -135,12 +132,17 @@ const first = list[0]!;
     const dlg = root.querySelector<HTMLDialogElement>('[data-lightbox]');
     if (!dlg || typeof dlg.showModal !== 'function') continue;
     const sources = JSON.parse(dlg.dataset.sources ?? '[]') as { src: string; w: number; h: number }[];
-    const img = dlg.querySelector<HTMLImageElement>('[data-lightbox-img]')!;
+    const tpl = dlg.querySelector<HTMLTemplateElement>('[data-lightbox-tpl]')!;
+    let img: HTMLImageElement | null = null;
     const counter = dlg.querySelector<HTMLElement>('[data-lightbox-counter]')!;
     let index = 0;
     const show = (i: number) => {
       index = (i + sources.length) % sources.length;
       const s = sources[index]!;
+      if (!img) {
+        img = (tpl.content.firstElementChild as HTMLImageElement).cloneNode() as HTMLImageElement;
+        tpl.after(img);
+      }
       img.src = s.src;
       img.width = s.w;
       img.height = s.h;

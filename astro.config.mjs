@@ -7,6 +7,23 @@ import { readFileSync } from 'node:fs';
 
 const SITE = 'https://resurskabel.com.ua';
 
+/**
+ * Службові сторінки /dev/* (стайлгайд, огляд контенту) — лише в `astro dev`
+ * або зі змінною PUBLIC_DEV_PAGES=1. У продакшн-збірку (dist/) вони не потрапляють.
+ * @returns {import('astro').AstroIntegration}
+ */
+const devPages = () => ({
+  name: 'rk-dev-pages',
+  hooks: {
+    'astro:config:setup': ({ command, injectRoute }) => {
+      if (command !== 'dev' && process.env.PUBLIC_DEV_PAGES !== '1') return;
+      for (const page of ['styleguide', 'content']) {
+        injectRoute({ pattern: `/dev/${page}`, entrypoint: `./src/dev-pages/${page}.astro` });
+      }
+    },
+  },
+});
+
 /** Неопубліковані машини — не потрапляють у sitemap (сторінки для них і так не генеруються). */
 const products = JSON.parse(readFileSync(new URL('./content/products.json', import.meta.url), 'utf8'));
 const hiddenProductPaths = products
@@ -34,6 +51,7 @@ export default defineConfig({
   },
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   integrations: [
+    devPages(),
     icon({ include: { lucide: ['*'] } }),
     sitemap({
       i18n: { defaultLocale: 'uk', locales: { uk: 'uk-UA', ru: 'ru-UA' } },

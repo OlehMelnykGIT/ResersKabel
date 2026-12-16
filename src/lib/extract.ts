@@ -503,5 +503,12 @@ export function sentenceCase(s: string): string {
   const letters = s.replace(/[^\p{L}]/gu, '');
   if (!letters || letters !== letters.toUpperCase()) return s;
   const lower = s.toLocaleLowerCase('uk');
-  return lower.charAt(0).toLocaleUpperCase('uk') + lower.slice(1);
+  const out = lower.charAt(0).toLocaleUpperCase('uk') + lower.slice(1);
+  // Власні назви лишаються з великої: «по всій Україні», «Ресурс Кабель»
+  return out
+    .replace(
+      /(^|[^\p{L}])(україн|украин|киї|киев|київ)/gu,
+      (_, pre: string, w: string) => pre + w.charAt(0).toLocaleUpperCase('uk') + w.slice(1),
+    )
+    .replace(/ресурс кабель/gu, 'Ресурс Кабель');
 }

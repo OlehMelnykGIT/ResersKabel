@@ -202,6 +202,23 @@ const faqs = defineCollection({
     .strict(),
 });
 
+/* ------------------------------------------- короткі <title> товарів */
+const seoTitles = defineCollection({
+  loader: file('content/seo_titles.json', {
+    parser: (t) =>
+      Object.entries(JSON.parse(t) as Record<string, unknown>)
+        .filter(([k]) => !k.startsWith('_'))
+        .map(([id, v]) => ({ id, ...(v as object) })),
+  }),
+  schema: z
+    .object({
+      id: z.string().regex(/^product:[a-z0-9-]+$/),
+      uk: str.min(20).max(60),
+      ru: str.min(20).max(60),
+    })
+    .strict(),
+});
+
 /* ------------------------------------------- згенеровані SEO-description */
 const seoDescriptions = defineCollection({
   loader: file('content/seo_descriptions.json', {
@@ -221,6 +238,7 @@ const seoDescriptions = defineCollection({
 
 export const collections = {
   seoDescriptions,
+  seoTitles,
   site,
   menu,
   pages,

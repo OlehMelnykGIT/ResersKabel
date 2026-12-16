@@ -20,6 +20,7 @@ import {
   descriptionFor,
   getEquipmentCategory,
   getProducts,
+  productTitle,
   getSite,
   productPath,
   productPerformance,
@@ -95,11 +96,12 @@ const jsonLd = [
   }),
 ];
 let tone = 0;
+const pageTitle = await productTitle(product, lang);
 ---
 
 <Base
   lang={lang}
-  title={withBrand(text.title)}
+  title={withBrand(pageTitle)}
   description={description}
   path={`/products/${slug}`}
   jsonLd={jsonLd}
