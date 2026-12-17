@@ -79,6 +79,12 @@ const STYLES: Record<string, { num: string; unit: string; text: string }> = {
     unit: 'text-sm text-steel-ink',
     text: 'font-display text-lg font-semibold text-copper-ink',
   },
+  // Картка послуги на головній (ServiceCard): усе одним стилем
+  svc: {
+    num: 'font-display text-lg font-semibold text-graphite tabular',
+    unit: 'font-display text-lg font-semibold text-graphite',
+    text: 'font-display text-lg font-semibold text-graphite',
+  },
   dark: {
     num: 'font-display font-semibold text-copper-light tabular',
     unit: 'text-sm text-steel',

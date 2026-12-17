@@ -6,6 +6,8 @@ import icon from 'astro-icon';
 import { readFileSync } from 'node:fs';
 
 const SITE = 'https://resurskabel.com.ua';
+/** `astro dev` (а не build/preview/check) */
+const IS_DEV = process.argv.includes('dev');
 
 /**
  * Службові сторінки /dev/* (стайлгайд, огляд контенту) — лише в `astro dev`
@@ -38,7 +40,9 @@ export default defineConfig({
   output: 'static',
   // URL без слеша в кінці: /price, /service/…; .htaccess віддає відповідний .html без редіректу.
   // Головна RU — /ru/ (як на старому сайті), див. scripts/build-htaccess.ts.
-  trailingSlash: 'never',
+  // У dev — 'ignore': інакше dev-сервер віддає 404 на /ru/, куди веде перемикач мов
+  // (на хостингу /ru/ обслуговує .htaccess, на Vercel — vercel.json). На збірку не впливає.
+  trailingSlash: IS_DEV ? 'ignore' : 'never',
   build: {
     format: 'file',
     // Увесь CSS інлайниться — немає блокуючих запитів (Lighthouse/LCP).

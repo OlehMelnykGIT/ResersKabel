@@ -38,9 +38,10 @@ import {
   telHref,
 } from '~/lib/data';
 import { type ExSection, extractSections, isCtaSection, sentenceCase } from '~/lib/extract';
-import { formatNumber, formatPrice, minPrice } from '~/lib/price';
-import { homePrices, pricesFor } from '~/lib/prices';
+import { formatNumber, formatPrice, priceText } from '~/lib/price';
+import { cardPrice, homePrices } from '~/lib/prices';
 import { homeConfig } from '~/lib/home';
+import business from '../../content/business.json';
 import { SERVICE_ICONS } from '~/lib/icons';
 import { HOME_PRODUCTS } from '~/config';
 import { cleanMeta } from '~/lib/seo';
@@ -68,7 +69,6 @@ function pick(name: string, fn: (s: ExSection) => boolean): ExSection {
   if (!s) throw new Error(`Головна (${lang}): не знайдено секцію «${name}» у pages.json → home.body_html`);
   return s;
 }
-const intro = pick('вступ', (s) => !s.label && s.items.length === 2 && !s.paragraphs.length);
 const accept = pick('що приймаємо', (s) => s.placeholders.includes('{top-service-feed}'));
 const process = pick('процес переробки', (s) => s.items.length >= 3 && s.items.every((i) => i.num && i.img));
 const equipment = pick('обладнання', (s) => s.placeholders.includes('{bottom-service-feed}'));
@@ -100,9 +100,12 @@ const popular = homePrices().flatMap((row) => {
 });
 const keyPrices = popular.slice(0, 3);
 
-const fromPrice = (slug: string) => {
-  const min = minPrice(pricesFor(slug));
-  return min === undefined ? undefined : t('home.fromPrice', { price: formatNumber(min) });
+// Картка послуги: ціна головної позиції групи («на_картці» в аркуші «Прайс»), а не мінімум групи
+const card = (slug: string) => {
+  const row = cardPrice(slug);
+  return row
+    ? { id: row.id, label: t('home.cardBuy', { name: row.name[lang] }), price: priceText(row, lang) }
+    : undefined;
 };
 
 const homeProducts = HOME_PRODUCTS.map((slug) => products.find((p) => p.slug === slug))
@@ -187,10 +190,13 @@ const recyclerImage = process.items.find((i) => i.img)?.img;
           id="accept-title"
         />
         <div class="text-steel-ink lg:pb-1">
-          <p class="text-lg font-semibold text-graphite">{intro.items[0]!.title}</p>
-          {intro.items[0]!.text.map((p) => (
-            <p class="mt-2" set:html={p} />
-          ))}
+          <p class="text-lg font-semibold text-graphite">{t('home.acceptLead')}</p>
+          <p class="mt-2">
+            {t('home.tollingNote')}{' '}
+            <a href={localizePath('/pererobka', lang)} class="link">
+              {t('home.tollingLink')}
+            </a>
+          </p>
         </div>
       </div>
       <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -204,7 +210,9 @@ const recyclerImage = process.items.find((i) => i.img)?.img;
               imageAlt={s.i18n[lang].image_alt || s.i18n.uk.image_alt || s.i18n[lang].name}
               icon={SERVICE_ICONS[s.slug]}
               more={t('cta.more')}
-              price={fromPrice(s.slug)}
+              price={card(s.slug)?.price}
+              priceLabel={card(s.slug)?.label}
+              priceId={card(s.slug)?.id}
             />
           </li>
         ))}
@@ -340,7 +348,9 @@ const recyclerImage = process.items.find((i) => i.img)?.img;
           <h2 id="biz-title" class="mt-3 text-2xl text-graphite lg:text-3xl">
             {t('home.bizTitle')}
           </h2>
-          <p class="mt-3 max-w-2xl text-lg text-steel-ink">{t('home.bizText')}</p>
+          <p class="mt-3 max-w-2xl text-lg text-steel-ink">
+            {business.invoicePayment === true ? t('home.bizTextInvoice') : t('home.bizText')}
+          </p>
         </div>
         <a href={localizePath('/dlya-biznesu', lang)} class="btn btn-dark">
           {t('home.bizCta')}

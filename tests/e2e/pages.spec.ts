@@ -11,9 +11,17 @@ test.describe('Головна й нові сторінки', () => {
     await expect(hero.locator('[data-price-id]')).toHaveCount(3);
     await expect(hero.locator('[data-prices-date]')).toContainText('Ціни оновлено');
     await expect(hero.getByRole('link', { name: 'Подзвонити' })).toHaveAttribute('href', /^tel:\+380/);
-    await expect(
-      page.locator('section[aria-labelledby="accept-title"] li').getByText(/від \d+ грн\/кг/),
-    ).toHaveCount(5);
+    const accept = page.locator('section[aria-labelledby="accept-title"]');
+    await expect(accept.locator('li [data-price-cell="svc"]')).toHaveCount(5);
+    await expect(accept.locator('li').getByText(/Купуємо: /)).toHaveCount(5);
+    // Ціна на картці — позиція з «на_картці», а не найдешевша в групі.
+    await expect(accept.getByText('Купуємо: Мідь', { exact: true })).toBeVisible();
+    // Переробка (платить клієнт) не плутається з купівлею.
+    await expect(accept.getByText(/оплачує клієнт/)).toBeVisible();
+    await expect(accept.getByRole('link', { name: 'Детальніше про переробку' })).toHaveAttribute(
+      'href',
+      '/pererobka',
+    );
     await expect(page.locator('#reviews-title')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Умови для бізнесу' })).toHaveAttribute(
       'href',
@@ -39,5 +47,12 @@ test.describe('Головна й нові сторінки', () => {
     await form.locator('select[name=group]').selectOption('pryiom-kabeliu');
     await form.locator('[data-next]').click();
     await expect(form.locator('[data-company-field]')).toBeVisible();
+  });
+
+  test('для бізнесу: без підтвердження власника — ні «на рахунок», ні «безготівк»', async ({ page }) => {
+    for (const url of ['/dlya-biznesu', '/ru/dlya-biznesu', '/']) {
+      await page.goto(url);
+      await expect(page.locator('main')).not.toContainText(/на (рахунок|счёт|счет)|безготівк|безналичн/i);
+    }
   });
 });

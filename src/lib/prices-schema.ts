@@ -20,6 +20,8 @@ export const priceItemSchema = z
     sort: z.number(),
     visible: z.boolean(),
     home: z.boolean(),
+    /** «на_картці»: ціна цієї позиції — на картці послуги (головна позиція групи) */
+    card: z.boolean().default(false),
   })
   .strict()
   .refine((p) => p.price === null || (p.price_from === null && p.price_to === null), {

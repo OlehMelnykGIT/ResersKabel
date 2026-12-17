@@ -75,7 +75,8 @@ const LEAD_STATUSES = ['Нова', 'В роботі', 'Угода', 'Відмо�
 const EQUIPMENT_STATUSES = ['Нова', 'Консультація', 'КП', 'Переговори', 'Продано', 'Відмова', 'Спам'];
 const LOG_HEADERS = ['Дата і час', 'Де', 'Помилка', 'Деталі'];
 
-// Аркуш «Прайс»: колонки A–L, дата оновлення — у клітинці O1 (підпис у N1)
+// Аркуш «Прайс»: колонки A–M, дата оновлення — у клітинці O1 (підпис у N1).
+// Обов'язкові — PRICE_HEADERS; «на_картці» (M) необов'язкова: якщо колонки немає, усі «ні».
 const PRICE_HEADERS = [
   'id',
   'група',
@@ -90,6 +91,8 @@ const PRICE_HEADERS = [
   'показувати',
   'на_головну',
 ];
+const PRICE_OPTIONAL = ['на_картці'];
+const PRICE_ALL = PRICE_HEADERS.concat(PRICE_OPTIONAL);
 const PRICE_DATE_LABEL = 'N1';
 const PRICE_DATE_CELL = 'O1';
 
@@ -593,6 +596,7 @@ function readPrices_() {
       sort: Number(r[idx('порядок')]) || 0,
       visible: yes_(r[idx('показувати')]),
       home: yes_(r[idx('на_головну')]),
+      card: idx('на_картці') !== -1 && yes_(r[idx('на_картці')]),
     }));
   return { ok: true, updatedAt: priceDate_(sh.getRange(PRICE_DATE_CELL).getValue()), items: items };
 }
@@ -614,7 +618,7 @@ function priceDate_(d) {
 function onPriceEdit(e) {
   const sh = e && e.range && e.range.getSheet();
   if (!sh || sh.getName() !== SHEET.PRICES) return;
-  if (e.range.getRow() < 2 || e.range.getColumn() > PRICE_HEADERS.length) return;
+  if (e.range.getRow() < 2 || e.range.getColumn() > PRICE_ALL.length) return;
   sh.getRange(PRICE_DATE_CELL).setValue(new Date()).setNumberFormat('dd.MM.yyyy');
   CacheService.getScriptCache().remove('prices');
   props_().setProperty('PRICES_DIRTY', String(Date.now()));
@@ -646,7 +650,10 @@ function setup() {
   const leads = sheet_(SHEET.LEADS, LEAD_HEADERS);
   const eq = sheet_(SHEET.EQUIPMENT, EQUIPMENT_HEADERS);
   sheet_(SHEET.LOG, LOG_HEADERS);
-  const prices = sheet_(SHEET.PRICES, PRICE_HEADERS);
+  const prices = sheet_(SHEET.PRICES, PRICE_ALL);
+  // Аркуш створено до появи колонки «на_картці» — додаємо заголовок, якщо клітинка порожня
+  const cardHead = prices.getRange(1, PRICE_ALL.length);
+  if (cardHead.getValue() === '') cardHead.setValue('на_картці').setFontWeight('bold');
   prices.getRange(PRICE_DATE_LABEL).setValue('Дата оновлення').setFontWeight('bold');
 
   const statusRule = (list) =>
@@ -662,7 +669,7 @@ function setup() {
   eq.getRange(2, EQUIPMENT_HEADERS.indexOf('Телефон') + 1, eq.getMaxRows() - 1).setNumberFormat('@');
   const yesNo = SpreadsheetApp.newDataValidation().requireValueInList(['так', 'ні'], true).build();
   prices
-    .getRange(2, PRICE_HEADERS.indexOf('показувати') + 1, prices.getMaxRows() - 1, 2)
+    .getRange(2, PRICE_HEADERS.indexOf('показувати') + 1, prices.getMaxRows() - 1, 3)
     .setDataValidation(yesNo);
 
   // Тригери (старі з тими самими функціями видаляємо, щоб не дублювались)

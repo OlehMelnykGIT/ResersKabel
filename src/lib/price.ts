@@ -52,14 +52,6 @@ export const priceText = (row: PriceLike, lang: Lang) => {
   return p.unit ? `${p.value} ${p.unit}` : p.value;
 };
 
-/** Найменша числова ціна серед позицій (для «від N грн/кг» на картках послуг). */
-export function minPrice(rows: PriceLike[]): number | undefined {
-  const mins = rows
-    .map((r) => r.price ?? r.price_from ?? r.price_to)
-    .filter((n): n is number => typeof n === 'number');
-  return mins.length ? Math.min(...mins) : undefined;
-}
-
 export const formatNumber = (n: number) => nf.format(n);
 
 /** «2026-11-23» → «23.11.2026» */

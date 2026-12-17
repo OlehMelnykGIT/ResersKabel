@@ -336,6 +336,7 @@ test('прайс: читання аркуша, кеш, дата, позначк�
   assert.deepEqual(p.items[0].name, { uk: 'Мідний кабель', ru: 'Медный кабель' });
   assert.equal(p.items[0].price_from, 80);
   assert.equal(p.items[0].home, true);
+  assert.equal(p.items[0].card, false, 'немає колонки «на_картці» → false');
   assert.equal(p.items[1].price, null);
   assert.equal(p.items[1].name.ru, 'Посріблені проводи', 'порожня RU-назва → UK');
   assert.ok(env.cache.get('prices'), 'відповідь закешована');
@@ -358,6 +359,26 @@ test('прайс: читання аркуша, кеш, дата, позначк�
   env.ctx.deployIfDirty();
   assert.ok(env.fetches.some((f) => f.url === 'https://hook.test/deploy'));
   assert.equal(env.propStore.get('PRICES_DIRTY'), undefined);
+});
+
+test("прайс: необов'язкова колонка «на_картці»", () => {
+  const env = makeEnv();
+  const sh = env.ctx.SpreadsheetApp.getActiveSpreadsheet().insertSheet('Прайс');
+  const head = ['id', 'група', 'назва_uk', 'назва_ru', 'ціна', 'ціна_від', 'ціна_до'];
+  sh.appendRow(
+    head.concat(['примітка_uk', 'примітка_ru', 'порядок', 'показувати', 'на_головну', 'на_картці']),
+  );
+  sh.appendRow(['m1', 'pryiom-elektrodvyhuniv', 'Ротор', '', 10, '', '', '', '', 1, 'так', 'ні', '']);
+  sh.appendRow(['m2', 'pryiom-elektrodvyhuniv', 'Двигун', '', 40, '', '', '', '', 2, 'так', 'ні', 'так']);
+  const p = JSON.parse(env.ctx.doGet({ parameter: { action: 'prices' } }).content);
+  assert.equal(p.ok, true);
+  assert.deepEqual(
+    p.items.map((i) => [i.id, i.card]),
+    [
+      ['m1', false],
+      ['m2', true],
+    ],
+  );
 });
 
 test('без JS (звичайний POST форми) — HTML-сторінка «Дякуємо»', () => {

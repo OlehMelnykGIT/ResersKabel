@@ -28,6 +28,9 @@ const services = await getServices();
 const phone = primaryPhone(site);
 const path = '/dlya-biznesu';
 const documents = (business.documents[lang] as string[]).map((d) => d.trim()).filter(Boolean);
+// Оплата на рахунок — лише після підтвердження власником (content/business.json → invoicePayment)
+const inv = business.invoicePayment === true;
+const description = inv ? t('business.descriptionInvoice') : t('business.description');
 
 const crumbs = [
   { name: t('nav.home'), href: localizePath('/', lang) },
@@ -37,7 +40,7 @@ const jsonLd = [
   breadcrumbList(crumbs.map((c) => ({ name: c.name, path: c.href }))),
   serviceSchema({
     name: t('business.title'),
-    description: t('business.description'),
+    description,
     path: localizePath(path, lang),
     serviceType: t('business.title'),
   }),
@@ -45,7 +48,11 @@ const jsonLd = [
 const terms = [
   { icon: 'lucide:truck', title: t('business.pickupTitle'), text: t('business.pickupText') },
   { icon: 'lucide:scale', title: t('business.weighTitle'), text: t('business.weighText') },
-  { icon: 'lucide:landmark', title: t('business.payTitle'), text: t('business.payText') },
+  {
+    icon: inv ? 'lucide:landmark' : 'lucide:banknote',
+    title: inv ? t('business.payTitleInvoice') : t('business.payTitle'),
+    text: inv ? t('business.payTextInvoice') : t('business.payText'),
+  },
 ];
 const heroImage =
   services.find((s) => s.slug === 'pryiom-elektrotekhnichnoho-brukhtu')?.image ?? services[0]!.image;
@@ -54,7 +61,7 @@ const heroImage =
 <Base
   lang={lang}
   title={withBrand(t('business.title'))}
-  description={t('business.description')}
+  description={description}
   path={path}
   jsonLd={jsonLd}
 >
@@ -62,7 +69,7 @@ const heroImage =
     lang={lang}
     title={t('business.h1')}
     eyebrow={t('business.eyebrow')}
-    lead={t('business.lead')}
+    lead={inv ? t('business.leadInvoice') : t('business.lead')}
     image={heroImage}
     imageAlt={t('business.h1')}
     crumbs={crumbs}

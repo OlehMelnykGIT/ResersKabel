@@ -18,7 +18,8 @@
       },
       "sort": 1,
       "visible": true,
-      "home": true
+      "home": true,
+      "card": true
     },
     {
       "id": "cable-02",
@@ -36,7 +37,8 @@
       },
       "sort": 2,
       "visible": true,
-      "home": true
+      "home": true,
+      "card": false
     },
     {
       "id": "cable-03",
@@ -54,7 +56,8 @@
       },
       "sort": 3,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "cable-04",
@@ -72,7 +75,8 @@
       },
       "sort": 4,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "cable-05",
@@ -90,7 +94,8 @@
       },
       "sort": 5,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "cable-06",
@@ -108,7 +113,8 @@
       },
       "sort": 6,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "cable-07",
@@ -126,7 +132,8 @@
       },
       "sort": 7,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "cable-08",
@@ -144,7 +151,8 @@
       },
       "sort": 8,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "cable-09",
@@ -162,7 +170,8 @@
       },
       "sort": 9,
       "visible": true,
-      "home": true
+      "home": true,
+      "card": false
     },
     {
       "id": "cable-10",
@@ -180,7 +189,8 @@
       },
       "sort": 10,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "cable-11",
@@ -198,7 +208,8 @@
       },
       "sort": 11,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "cable-12",
@@ -216,7 +227,8 @@
       },
       "sort": 12,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "cable-13",
@@ -234,7 +246,8 @@
       },
       "sort": 13,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "cable-14",
@@ -252,7 +265,8 @@
       },
       "sort": 14,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "cable-15",
@@ -270,7 +284,8 @@
       },
       "sort": 15,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "cable-16",
@@ -288,7 +303,8 @@
       },
       "sort": 16,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "trans-01",
@@ -306,7 +322,8 @@
       },
       "sort": 1,
       "visible": true,
-      "home": true
+      "home": true,
+      "card": true
     },
     {
       "id": "trans-02",
@@ -324,7 +341,8 @@
       },
       "sort": 2,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "trans-03",
@@ -342,7 +360,8 @@
       },
       "sort": 3,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "trans-04",
@@ -360,7 +379,8 @@
       },
       "sort": 4,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "trans-05",
@@ -378,7 +398,8 @@
       },
       "sort": 5,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "trans-06",
@@ -396,7 +417,8 @@
       },
       "sort": 6,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "trans-07",
@@ -414,7 +436,8 @@
       },
       "sort": 7,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "trans-08",
@@ -432,7 +455,8 @@
       },
       "sort": 8,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "trans-09",
@@ -450,7 +474,8 @@
       },
       "sort": 9,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "trans-10",
@@ -468,7 +493,8 @@
       },
       "sort": 10,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "trans-11",
@@ -486,7 +512,8 @@
       },
       "sort": 11,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "trans-12",
@@ -504,7 +531,8 @@
       },
       "sort": 12,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "trans-13",
@@ -522,7 +550,8 @@
       },
       "sort": 13,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-01",
@@ -540,7 +569,8 @@
       },
       "sort": 1,
       "visible": true,
-      "home": true
+      "home": true,
+      "card": true
     },
     {
       "id": "motor-02",
@@ -558,7 +588,8 @@
       },
       "sort": 2,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-03",
@@ -576,7 +607,8 @@
       },
       "sort": 3,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-04",
@@ -594,7 +626,8 @@
       },
       "sort": 4,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-05",
@@ -612,7 +645,8 @@
       },
       "sort": 5,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-06",
@@ -630,7 +664,8 @@
       },
       "sort": 6,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-07",
@@ -648,7 +683,8 @@
       },
       "sort": 7,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-08",
@@ -666,7 +702,8 @@
       },
       "sort": 8,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-09",
@@ -684,7 +721,8 @@
       },
       "sort": 9,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-10",
@@ -702,7 +740,8 @@
       },
       "sort": 10,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-11",
@@ -720,7 +759,8 @@
       },
       "sort": 11,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-12",
@@ -738,7 +778,8 @@
       },
       "sort": 12,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-13",
@@ -756,7 +797,8 @@
       },
       "sort": 13,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-14",
@@ -774,7 +816,8 @@
       },
       "sort": 14,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-15",
@@ -792,7 +835,8 @@
       },
       "sort": 15,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-16",
@@ -810,7 +854,8 @@
       },
       "sort": 16,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-17",
@@ -828,7 +873,8 @@
       },
       "sort": 17,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-18",
@@ -846,7 +892,8 @@
       },
       "sort": 18,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-19",
@@ -864,7 +911,8 @@
       },
       "sort": 19,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-20",
@@ -882,7 +930,8 @@
       },
       "sort": 20,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-21",
@@ -900,7 +949,8 @@
       },
       "sort": 21,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "motor-22",
@@ -918,7 +968,8 @@
       },
       "sort": 22,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "metal-01",
@@ -936,7 +987,8 @@
       },
       "sort": 1,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "metal-02",
@@ -954,7 +1006,8 @@
       },
       "sort": 2,
       "visible": true,
-      "home": true
+      "home": true,
+      "card": true
     },
     {
       "id": "metal-03",
@@ -972,7 +1025,8 @@
       },
       "sort": 3,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "metal-04",
@@ -990,7 +1044,8 @@
       },
       "sort": 4,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "metal-05",
@@ -1008,7 +1063,8 @@
       },
       "sort": 5,
       "visible": true,
-      "home": true
+      "home": true,
+      "card": false
     },
     {
       "id": "metal-06",
@@ -1026,7 +1082,8 @@
       },
       "sort": 6,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "metal-07",
@@ -1044,7 +1101,8 @@
       },
       "sort": 7,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "metal-08",
@@ -1062,7 +1120,8 @@
       },
       "sort": 8,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "metal-09",
@@ -1080,7 +1139,8 @@
       },
       "sort": 9,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "metal-10",
@@ -1098,7 +1158,8 @@
       },
       "sort": 10,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "metal-11",
@@ -1116,7 +1177,8 @@
       },
       "sort": 11,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "metal-12",
@@ -1134,7 +1196,8 @@
       },
       "sort": 12,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "metal-13",
@@ -1152,7 +1215,8 @@
       },
       "sort": 13,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "metal-14",
@@ -1170,7 +1234,8 @@
       },
       "sort": 14,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "metal-15",
@@ -1188,7 +1253,8 @@
       },
       "sort": 15,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "metal-16",
@@ -1206,7 +1272,8 @@
       },
       "sort": 16,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "metal-17",
@@ -1224,7 +1291,8 @@
       },
       "sort": 17,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "metal-18",
@@ -1242,7 +1310,8 @@
       },
       "sort": 18,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     },
     {
       "id": "escrap-01",
@@ -1260,7 +1329,8 @@
       },
       "sort": 1,
       "visible": true,
-      "home": true
+      "home": true,
+      "card": true
     },
     {
       "id": "escrap-02",
@@ -1278,7 +1348,8 @@
       },
       "sort": 2,
       "visible": true,
-      "home": false
+      "home": false,
+      "card": false
     }
   ]
 }

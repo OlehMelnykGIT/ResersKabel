@@ -29,3 +29,12 @@ export const pricesFor = (group: string): PriceItem[] =>
 
 /** Позиції з «на_головну = так», у порядку таблиці (перші три — у першому екрані). */
 export const homePrices = (): PriceItem[] => visible.filter((i) => i.home);
+
+/**
+ * Позиція для картки послуги: «на_картці = так» (головна позиція групи), інакше перша за порядком.
+ * Не мінімум групи: мінімум — найдешевша позиція (ротор, брухт) і відлякує.
+ */
+export const cardPrice = (group: string): PriceItem | undefined => {
+  const rows = pricesFor(group);
+  return rows.find((i) => i.card) ?? rows[0];
+};
